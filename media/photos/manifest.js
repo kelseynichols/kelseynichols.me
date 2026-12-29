@@ -149,26 +149,6 @@ window.PHOTO_MANIFEST = {
       1024
     ]
   },
-  "wild-sunflowers": {
-    "w": 819,
-    "h": 1024,
-    "widths": [
-      160,
-      320,
-      640,
-      819
-    ]
-  },
-  "rocking-chairs-portrait": {
-    "w": 819,
-    "h": 1024,
-    "widths": [
-      160,
-      320,
-      640,
-      819
-    ]
-  },
   "kyoto-pagoda": {
     "w": 819,
     "h": 1024,
@@ -247,16 +227,6 @@ window.PHOTO_MANIFEST = {
       320,
       640,
       820
-    ]
-  },
-  "sf-cable-car": {
-    "w": 768,
-    "h": 1024,
-    "widths": [
-      160,
-      320,
-      640,
-      768
     ]
   }
 };

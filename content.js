@@ -72,14 +72,6 @@ window.SITE_CONTENT = {
       "src": "media/photos/life-ring-portrait.png",
       "alt": "Portrait beside a life ring, with a light leak."
     },
-    "wild-sunflowers": {
-      "src": "media/photos/wild-sunflowers.png",
-      "alt": "A field of wild sunflowers against the sky."
-    },
-    "rocking-chairs-portrait": {
-      "src": "media/photos/rocking-chairs-portrait.png",
-      "alt": "Two women sitting together on white rocking chairs."
-    },
     "kyoto-pagoda": {
       "src": "media/photos/kyoto-pagoda.png",
       "alt": "A woman with a red umbrella on a Kyoto street, pagoda behind."
@@ -111,10 +103,6 @@ window.SITE_CONTENT = {
     "brick-balconies": {
       "src": "media/photos/brick-balconies.png",
       "alt": "Brick apartment facade with residents on their balconies."
-    },
-    "sf-cable-car": {
-      "src": "media/photos/sf-cable-car.png",
-      "alt": "A cable car on a San Francisco street among skyscrapers."
     }
   },
   pieces: [
@@ -162,9 +150,6 @@ window.SITE_CONTENT = {
       "cover": "jacaranda-tree"
     },
     {
-      "cover": "wild-sunflowers"
-    },
-    {
       "cover": "white-temple"
     },
     {
@@ -178,9 +163,6 @@ window.SITE_CONTENT = {
         "Integer aliquet condimentum eros, vel lobortis sapien pharetra eu. Suspendisse potenti. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. This is placeholder body copy standing in for the full piece.",
         "Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Nam at tortor in tellus interdum sagittis. The real essay lands here — this view is only demonstrating how reading a full piece feels."
       ]
-    },
-    {
-      "cover": "rocking-chairs-portrait"
     },
     {
       "cover": "badlands"
@@ -259,9 +241,6 @@ window.SITE_CONTENT = {
     },
     {
       "cover": "brick-balconies"
-    },
-    {
-      "cover": "sf-cable-car"
     },
     {
       "archive": true,

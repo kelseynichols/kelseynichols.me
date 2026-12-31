@@ -127,6 +127,12 @@
 
   const ITEMS = (CONTENT.pieces || []).map(normalizePiece);
 
+  // The filter icons only mean something when the reel mixes kinds. With
+  // photos only (photo / series / the contact-sheet card), hide them; they
+  // come back on their own once a web project or writing piece is added.
+  const HAS_MIXED_KINDS = ITEMS.some((it) => it.type === "web" || it.type === "writing");
+  if (!HAS_MIXED_KINDS) document.documentElement.classList.add("single-kind");
+
   // How many sample frames the contact-sheet COVER shows (a 3-col grid, so a
   // multiple of 3 fills cleanly). The /all/ panel still shows every frame.
   const ARCHIVE_COVER_MAX = 12;
@@ -176,7 +182,7 @@
     hapticMs: 6,             // pulse length per photo boundary crossed
     // Landing position: the reel opens this many frames in, so there's work
     // on both sides — like switching a camera on mid-roll, not at frame one.
-    startIndex: 3,
+    startIndex: 1,
   };
 
   const CONFIG = { ...DEFAULTS };
@@ -256,6 +262,26 @@
   const scrubberEl = document.getElementById("scrubber");
   const scrubberTrack = document.getElementById("scrubberTrack");
   const scrubberCaret = document.getElementById("scrubberCaret");
+
+  // Wordmark: "K.Nichols" on phones, "Kelsey Nichols" on desktop. Set as plain
+  // text (the intro's reveal mask flattens the element to text anyway), and
+  // written into the mask's inner if the intro is mid-play. The link keeps
+  // the full name as its accessible label.
+  const siteNameEl = document.querySelector(".site-name");
+  function setSiteName() {
+    if (!siteNameEl) return;
+    const text = mobileMQ.matches ? "K.Nichols" : "Kelsey Nichols";
+    const inner = siteNameEl.querySelector(":scope > .line > .line__inner");
+    if (inner) {
+      inner.textContent = text;
+      siteNameEl.dataset.revealText = text;
+    } else {
+      siteNameEl.textContent = text;
+    }
+  }
+  if (siteNameEl) siteNameEl.setAttribute("aria-label", "Kelsey Nichols");
+  setSiteName();
+  mobileMQ.addEventListener("change", setSiteName);
   const metaDateEl = document.getElementById("metaDate");
   const metaTimeEl = document.getElementById("metaTime");
   const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
@@ -529,6 +555,24 @@
         animateOffsetTo(v);
       });
 
+      // Film edge markings printed on the black rebate below the photo, like a
+      // negative strip: "▸ 7" left, "7A" right. Numbered by position on the
+      // roll and set once here, so scrolling never touches them.
+      const edge = document.createElement("div");
+      edge.className = "item__edge";
+      edge.setAttribute("aria-hidden", "true");
+      const num = document.createElement("span");
+      num.textContent = `\u25B8 ${i + 1}`;
+      const numA = document.createElement("span");
+      numA.textContent = `${i + 1}A`;
+      // Caption printed between the numbers: the piece's `date` line from
+      // the content folder ("Hong Kong · 2024"). Empty when there isn't one.
+      const cap = document.createElement("span");
+      cap.className = "item__edge-caption";
+      cap.textContent = item.meta || "";
+      edge.append(num, cap, numA);
+      el.appendChild(edge);
+
       track.appendChild(el);
       itemNodes.push(el);
       itemScaleNodes.push(scale);
@@ -601,6 +645,7 @@
         : (minOp + (TICK_MAX_OP - minOp) * f).toFixed(3);
 
       tick.classList.toggle("is-active", f > 0.999);
+      tick.classList.toggle("is-hovered", hovered);
     });
 
     // Caret sits under the focused tick, gliding between ticks as the reel

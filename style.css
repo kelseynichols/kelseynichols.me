@@ -53,6 +53,8 @@
   --color-surface: rgba(255, 255, 255, 0.03);
   --color-scrubber-dim: rgba(241, 222, 218, 0.4);
   --color-writing-continue: #D23D2D;
+  /* Hover text color: the About/Contact red. */
+  --color-hover: #9F2105;
 
   --font-body: 11px;
   --font-title: 32px;
@@ -73,9 +75,9 @@
   /* Item height = width x this. 1.25 = portrait 4:5, a little more vertical
      presence than square. Matches the phone proportion. */
   --item-aspect: 1.25;
-  /* Web/project cards are landscape (4:3) so they read as a browser window
-     rather than a photo. Same width as the photos (--item-web-scale: 1). */
-  --item-aspect-web: 0.75;
+  /* Web/project cards are slightly landscape (8:7) so they read as a browser
+     window rather than a photo. Same width as the photos (--item-web-scale: 1). */
+  --item-aspect-web: 0.875;
   --item-web-scale: 1;
 
   --tick-width: 1px;
@@ -86,6 +88,8 @@
   --caret-width: 8px;
   --caret-height: 4px;
   --caret-gap: 6px;
+  /* Film edge markings printed on each frame's black border (.item__edge). */
+  --edge-font: 9px;
 
   --easing: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -199,11 +203,12 @@ img {
   color: var(--color-accent);
   letter-spacing: var(--letter-spacing-body);
   transform-origin: left center;
-  transition: transform 200ms var(--easing);
+  transition: transform 200ms var(--easing), color 200ms var(--easing);
 }
 
 .site-name:hover {
   transform: scale(1.03);
+  color: var(--color-hover);
 }
 
 .filters {
@@ -224,10 +229,12 @@ img {
   opacity: 1;
   transition: opacity 200ms var(--easing),
               background-color 200ms var(--easing),
+              color 200ms var(--easing),
               transform 200ms var(--easing);
 }
 
 .filter-btn:hover {
+  color: var(--color-hover);
   background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 
@@ -389,15 +396,24 @@ img {
   transition: opacity 340ms var(--easing), background-color 340ms var(--easing);
 }
 
-/* About only: red backdrop; text is the site-wide --color-accent. Scoped to
-   the backdrop so --color-bg, and every other page, stays unchanged. */
-.page--panel-about .panel__backdrop {
+/* About and Contact: red backdrop; text is the site-wide --color-accent.
+   Scoped to the backdrop so --color-bg, and every other page, stays
+   unchanged. Switching between the two keeps the red (no fade through dark). */
+.page--panel-about .panel__backdrop,
+.page--panel-contact .panel__backdrop {
   background: #9F2105;
+}
+
+/* The red Send button (#D23D2D) disappears on the red backdrop, so on
+   Contact the action color follows the text color instead. */
+.contact.panel {
+  --color-writing-continue: var(--color-accent);
 }
 
 .page--panel .panel__backdrop {
   opacity: 1;
 }
+
 
 /* Pinned to the viewport's bottom-right, behind the About content. Lives
    outside the panel (which is transformed + scrollable) so it stays fixed. */
@@ -625,12 +641,13 @@ img {
      Back reads as an action and stands apart from the green everywhere else. */
   color: var(--color-writing-continue);
   opacity: 0.8;
-  transition: opacity 200ms var(--easing);
+  transition: opacity 200ms var(--easing), color 200ms var(--easing);
 }
 
 .reading__back:hover,
 .reading__back:focus-visible {
   opacity: 1;
+  color: var(--color-hover);
   outline: none;
 }
 
@@ -934,6 +951,56 @@ img {
   cursor: default;
 }
 
+/* Film strip: the edge markings are printed in the bottom band of each
+   frame's border (the item's padding), which stays the page background. */
+
+.item__edge {
+  position: absolute;
+  left: var(--item-padding);
+  right: var(--item-padding);
+  bottom: 0;
+  height: var(--item-padding);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--edge-font);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+  opacity: 0.6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Caption between the frame numbers; truncates rather than wrapping on
+   small frames. */
+.item__edge-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  padding: 0 1em;
+}
+
+/* Voice vs frame: the site's chrome (name, menu, date, edge markings, form
+   labels, buttons) stays uppercase; Kelsey talking (About, Contact intro,
+   writing and series text) is all lowercase. */
+.panel__lede,
+.about__body,
+.contact__intro,
+.reading__para,
+.series__intro {
+  text-transform: lowercase;
+}
+
+/* Photos-only reel: the filter icons have nothing to filter (see
+   HAS_MIXED_KINDS in script.js). */
+.single-kind .filters {
+  visibility: hidden;
+}
+
 .item__scale {
   /* Design size = inner of the focused box. Width drives the uniform scale;
      height carries --item-aspect and is sized to fill the focused item box
@@ -1171,12 +1238,13 @@ img {
 /* When wired to a full piece, the row reads as a link and its arrow nudges. */
 .item--writing .item__continue--link {
   cursor: pointer;
-  transition: opacity 200ms var(--easing);
+  transition: opacity 200ms var(--easing), color 200ms var(--easing);
 }
 
 .item--writing .item__continue--link:hover,
 .item--writing .item__continue--link:focus-visible {
   opacity: 1;
+  color: var(--color-hover);
   outline: none;
 }
 
@@ -1226,11 +1294,12 @@ img {
   letter-spacing: var(--letter-spacing-body);
   color: var(--color-accent);
   opacity: 0.4;
-  transition: opacity 200ms var(--easing);
+  transition: opacity 200ms var(--easing), color 200ms var(--easing);
 }
 
 .nav__item:not(.is-active):hover {
-  opacity: 0.7;
+  opacity: 1;
+  color: var(--color-hover);
 }
 
 .nav__item.is-active {
@@ -1245,10 +1314,25 @@ img {
   color: var(--color-accent);
   cursor: pointer;
   user-select: none;
+  transition: color 200ms var(--easing);
 }
 
 .location:hover {
-  opacity: 0.75;
+  color: var(--color-hover);
+}
+
+/* On the red About/Contact pages red hover text would vanish, so hover there
+   keeps the text color and just brightens (the previous behavior). */
+.page--panel-about .site-name:hover,
+.page--panel-contact .site-name:hover,
+.page--panel-about .location:hover,
+.page--panel-contact .location:hover {
+  color: var(--color-accent);
+}
+.page--panel-about .nav__item:not(.is-active):hover,
+.page--panel-contact .nav__item:not(.is-active):hover {
+  color: var(--color-accent);
+  opacity: 0.7;
 }
 
 /* ----------------------------------------------------------------
@@ -1551,6 +1635,13 @@ img {
   transition: background-color 300ms var(--easing);
 }
 
+/* The scrubber's red: the focused tick and its triangle, plus any tick
+   under the pointer. */
+.tick.is-active,
+.tick.is-hovered {
+  background: var(--color-hover);
+}
+
 .tick.is-dim {
   background: var(--color-scrubber-dim);
   cursor: default;
@@ -1564,14 +1655,16 @@ img {
      into the footer's bottom padding, so the scrubber layout doesn't move. */
   position: absolute;
   top: calc(100% + var(--caret-gap));
-  left: calc(var(--caret-pos, 0) * (var(--tick-width) + var(--tick-gap)) + var(--tick-width) / 2);
+  left: calc(var(--tick-width) / 2);
   width: var(--caret-width);
   height: var(--caret-height);
-  transform: translateX(-50%);
-  background: var(--color-accent);
+  /* transform, not left: moving it never triggers layout. */
+  transform: translateX(calc(var(--caret-pos, 0) * (var(--tick-width) + var(--tick-gap)) - 50%));
+  background: var(--color-hover);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
+
 
 /* ----------------------------------------------------------------
    Mobile
@@ -1583,8 +1676,9 @@ img {
     --focused-size: min(80vw, 370px);
     --thumb-size: min(22vw, 100px);
     --item-gap: 12px;
-    /* Thinner frame inset so the photo fills more of the card on phones. */
-    --item-padding: 8px;
+    /* Frame border on phones: thin, but tall enough for the edge markings. */
+    --item-padding: 14px;
+    --edge-font: 7px;
     --chrome-pad: 16px;
     /* Taller-than-4:5 on phones for more vertical presence. */
     --item-aspect: 1.4;

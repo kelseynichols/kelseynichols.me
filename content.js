@@ -168,31 +168,13 @@ window.SITE_CONTENT = {
       ]
     },
     {
-      "web": null
-    },
-    {
       "cover": "jacaranda-tree"
     },
     {
       "cover": "white-temple"
     },
     {
-      "slug": "helen-park",
-      "title": "Lorem Ipsum Dolor Sit Amet.",
-      "meta": "April 2025",
-      "excerpt": "Curabitur in nulla a ipsum laoreet imperdiet. Proin semper egestas gravida. Integer id risus ex. In id fermentum tortor. Integer volutpat magna eu purus porttitor porta id eu nibh.",
-      "writing": [
-        "Curabitur in nulla a ipsum laoreet imperdiet. Proin semper egestas gravida. Integer id risus ex. In id fermentum tortor. Integer volutpat magna eu purus porttitor porta id eu nibh. Sed euismod, nunc sit amet aliquam lacinia, nisl nisl aliquet nisl, nec aliquam nisl nisl sit amet nisl.",
-        "Aenean lacinia, magna ut posuere consectetur, leo nibh dignissim odio, ac volutpat lectus odio at urna. Maecenas convallis, lacus eget porta congue, nibh velit varius elit, quis tincidunt sem sapien vitae nunc. Donec feugiat quam a venenatis aliquam.",
-        "Integer aliquet condimentum eros, vel lobortis sapien pharetra eu. Suspendisse potenti. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. This is placeholder body copy standing in for the full piece.",
-        "Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Nam at tortor in tellus interdum sagittis. The real essay lands here — this view is only demonstrating how reading a full piece feels."
-      ]
-    },
-    {
       "cover": "badlands"
-    },
-    {
-      "web": null
     },
     {
       "cover": "life-ring-portrait"
@@ -202,17 +184,6 @@ window.SITE_CONTENT = {
     },
     {
       "cover": "iceberg"
-    },
-    {
-      "slug": "quiet-mornings",
-      "title": "Quiet Mornings In Long Beach.",
-      "meta": "March 2025",
-      "excerpt": "Aenean lacinia, magna ut posuere consectetur, leo nibh dignissim odio, ac volutpat lectus odio at urna. Maecenas convallis, lacus eget porta congue, nibh velit varius elit.",
-      "writing": [
-        "Aenean lacinia, magna ut posuere consectetur, leo nibh dignissim odio, ac volutpat lectus odio at urna. Maecenas convallis, lacus eget porta congue, nibh velit varius elit, quis tincidunt sem sapien vitae nunc.",
-        "Donec feugiat quam a venenatis aliquam. Integer aliquet condimentum eros, vel lobortis sapien pharetra eu. The morning light in Long Beach does something specific to the color of everything — this is where that observation would live.",
-        "Suspendisse potenti. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Placeholder text, standing in for the full piece."
-      ]
     },
     {
       "cover": "laundromat"
@@ -234,9 +205,6 @@ window.SITE_CONTENT = {
       "cover": "arched-balconies"
     },
     {
-      "web": null
-    },
-    {
       "cover": "riverside-sunbathers"
     },
     {
@@ -244,17 +212,6 @@ window.SITE_CONTENT = {
     },
     {
       "cover": "lake-backflip"
-    },
-    {
-      "slug": "notes-on-light",
-      "title": "Notes On Light And Color.",
-      "meta": "February 2025",
-      "excerpt": "Donec feugiat quam a venenatis aliquam. Integer aliquet condimentum eros, vel lobortis sapien pharetra eu. Suspendisse potenti. Pellentesque habitant morbi tristique senectus.",
-      "writing": [
-        "Donec feugiat quam a venenatis aliquam. Integer aliquet condimentum eros, vel lobortis sapien pharetra eu. Suspendisse potenti. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.",
-        "Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae. Shooting film teaches you to see color as something you wait for rather than something you fix later — the full note picks that up here.",
-        "Nam at tortor in tellus interdum sagittis. Placeholder body copy standing in for the full piece so the reading flow can be felt end to end."
-      ]
     },
     {
       "cover": "garden-bench"

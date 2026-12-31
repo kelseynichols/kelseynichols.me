@@ -49,9 +49,9 @@
 ---------------------------------------------------------------- */
 :root {
   --color-bg: #120C0B;
-  --color-accent: #C8DEC2;
+  --color-accent: #F1DEDA;
   --color-surface: rgba(255, 255, 255, 0.03);
-  --color-scrubber-dim: rgba(200, 222, 194, 0.4);
+  --color-scrubber-dim: rgba(241, 222, 218, 0.4);
   --color-writing-continue: #D23D2D;
 
   --font-body: 11px;
@@ -73,10 +73,19 @@
   /* Item height = width x this. 1.25 = portrait 4:5, a little more vertical
      presence than square. Matches the phone proportion. */
   --item-aspect: 1.25;
+  /* Web/project cards are landscape (4:3) so they read as a browser window
+     rather than a photo. Same width as the photos (--item-web-scale: 1). */
+  --item-aspect-web: 0.75;
+  --item-web-scale: 1;
 
   --tick-width: 1px;
   --tick-gap: 8px;
   --tick-max-height: 32px;
+  /* Viewfinder caret under the scrubber (see .scrubber__caret): an upward
+     triangle, 8 x 4 per the Figma. */
+  --caret-width: 8px;
+  --caret-height: 4px;
+  --caret-gap: 6px;
 
   --easing: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -375,9 +384,16 @@ img {
   background: var(--color-bg);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 340ms var(--easing);
+  /* background-color transitions too, so the About red fades in and out
+     with the backdrop instead of snapping when the class changes. */
+  transition: opacity 340ms var(--easing), background-color 340ms var(--easing);
 }
 
+/* About only: red backdrop; text is the site-wide --color-accent. Scoped to
+   the backdrop so --color-bg, and every other page, stays unchanged. */
+.page--panel-about .panel__backdrop {
+  background: #9F2105;
+}
 
 .page--panel .panel__backdrop {
   opacity: 1;
@@ -949,6 +965,11 @@ img {
 }
 
 /* Web */
+.item--web .item__scale {
+  width: calc(var(--focused-size) * var(--item-web-scale) - 2 * var(--item-padding));
+  height: calc(var(--focused-size) * var(--item-web-scale) * var(--item-aspect-web) - 2 * var(--item-padding));
+}
+
 .item--web .item__inner {
   flex-direction: column;
   align-items: stretch;
@@ -989,7 +1010,8 @@ img {
 .item--web .item__content img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .item--web .item__placeholder {
@@ -1008,8 +1030,8 @@ img {
   overflow: hidden;
   cursor: pointer;
   box-shadow:
-    7px 7px 0 -1px rgba(200, 222, 194, 0.14),
-    14px 14px 0 -2px rgba(200, 222, 194, 0.07);
+    7px 7px 0 -1px color-mix(in srgb, var(--color-accent) 14%, transparent),
+    14px 14px 0 -2px color-mix(in srgb, var(--color-accent) 7%, transparent);
 }
 .item--series .item__inner img {
   width: 100%;
@@ -1535,7 +1557,20 @@ img {
 }
 
 .scrubber__caret {
-  display: none;
+  /* Viewfinder marker: a small upward triangle under the scrubber, pointing
+     at the focused (tallest) tick. Positioned inside .scrubber__track; JS
+     sets --caret-pos to the (fractional) focused item index, and the tick
+     pitch (width + gap) turns that into an x offset. It hangs below the row
+     into the footer's bottom padding, so the scrubber layout doesn't move. */
+  position: absolute;
+  top: calc(100% + var(--caret-gap));
+  left: calc(var(--caret-pos, 0) * (var(--tick-width) + var(--tick-gap)) + var(--tick-width) / 2);
+  width: var(--caret-width);
+  height: var(--caret-height);
+  transform: translateX(-50%);
+  background: var(--color-accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  pointer-events: none;
 }
 
 /* ----------------------------------------------------------------

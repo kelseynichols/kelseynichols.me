@@ -200,7 +200,7 @@
   ---------------------------------------------------------------- */
   const THEME_DEFAULTS = {
     colorBg: "#120C0B",
-    colorAccent: "#C8DEC2",
+    colorAccent: "#F1DEDA",
     surfaceOpacity: 0.03,
     scrubberDimOpacity: 0.4,
     colorWritingContinue: "#D23D2D",
@@ -252,6 +252,7 @@
   const track = document.getElementById("track");
   const scrubberEl = document.getElementById("scrubber");
   const scrubberTrack = document.getElementById("scrubberTrack");
+  const scrubberCaret = document.getElementById("scrubberCaret");
   const metaDateEl = document.getElementById("metaDate");
   const metaTimeEl = document.getElementById("metaTime");
   const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
@@ -290,6 +291,8 @@
   let gap = 24;
   let itemPadding = 24;
   let itemAspect = 1;   // item height = width * itemAspect (portrait on mobile)
+  let webAspect = 0.625; // web/project cards are landscape (--item-aspect-web)
+  let webScale = 1;      // web cards are this much wider than photos (--item-web-scale)
   let designInnerSize = focusedSize - 2 * itemPadding;
   // Cached in readSizes() (init + resize). Reading stage.clientWidth inside
   // render() forced a synchronous reflow every animation frame.
@@ -561,6 +564,9 @@
       });
       scrubberTrack.appendChild(tick);
     });
+    // The viewfinder caret lives inside the tick row so it can be placed with
+    // pure CSS math (index x tick pitch) and no per-frame layout reads.
+    if (scrubberCaret) scrubberTrack.appendChild(scrubberCaret);
   }
 
   function updateScrubberClasses() {
@@ -593,6 +599,25 @@
 
       tick.classList.toggle("is-active", f > 0.999);
     });
+
+    // Caret sits under the focused tick, gliding between ticks as the reel
+    // scrolls (offset is fractional, in visible-item units; ticks are per item,
+    // so interpolate between the two neighbouring items' tick positions).
+    if (scrubberCaret) {
+      const n = countInSet();
+      if (n === 0) {
+        scrubberCaret.style.opacity = "0";
+      } else {
+        const o = Math.max(0, Math.min(n - 1, offset));
+        const lo = Math.floor(o);
+        const t = o - lo;
+        const a = visibleIndexToItemIndex(lo);
+        const b = visibleIndexToItemIndex(Math.min(n - 1, lo + 1));
+        const pos = a + (b - a) * t;
+        scrubberCaret.style.opacity = "";
+        scrubberCaret.style.setProperty("--caret-pos", pos.toFixed(4));
+      }
+    }
   }
 
   /* ----------------------------------------------------------------
@@ -647,6 +672,14 @@
       getComputedStyle(document.documentElement).getPropertyValue("--item-aspect")
     );
     itemAspect = aspectRaw > 0 ? aspectRaw : 1;
+    const webRaw = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--item-aspect-web")
+    );
+    webAspect = webRaw > 0 ? webRaw : itemAspect;
+    const webScaleRaw = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--item-web-scale")
+    );
+    webScale = webScaleRaw > 0 ? webScaleRaw : 1;
     designInnerSize = focusedSize - 2 * itemPadding;
     stageWidth = stage.clientWidth;
   }
@@ -665,6 +698,10 @@
     const falloff = Math.max(0.001, CONFIG.itemOpacityFalloff);
     const t = Math.min(1, Math.abs(distance) / falloff);
     return 1 - t * (1 - CONFIG.itemMinOpacity);
+  }
+
+  function isWebItem(i) {
+    return !!ITEMS[i] && ITEMS[i].type === "web";
   }
 
   function render() {
@@ -697,7 +734,7 @@
         baseSize = thumbSize;
       }
       const pres = presence[i];
-      const w = baseSize * pres;
+      const w = baseSize * pres * (isWebItem(i) ? webScale : 1);
       sizes[i] = w;
 
       el.style.setProperty("--presence", pres.toFixed(4));
@@ -725,13 +762,15 @@
       const w = sizes[i];
       const pres = presence[i];
       itemNodes[i].style.width = `${w}px`;
-      itemNodes[i].style.height = `${w * itemAspect}px`;
+      const isWeb = isWebItem(i);
+      const aspect = isWeb ? webAspect : itemAspect;
+      itemNodes[i].style.height = `${w * aspect}px`;
       itemNodes[i].style.padding = `${itemPadding * pres}px`;
       itemNodes[i].style.marginLeft = i === 0 ? "0px" : `${gap * pres}px`;
 
       // Inner padded area:
       const innerW = Math.max(0, w - 2 * itemPadding * pres);
-      const scale = innerW / denom;
+      const scale = innerW / (isWeb ? Math.max(1e-6, focusedSize * webScale - 2 * itemPadding) : denom);
       itemScaleNodes[i].style.transform = `scale(${scale.toFixed(4)})`;
     }
 

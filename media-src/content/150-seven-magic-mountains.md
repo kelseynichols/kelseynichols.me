@@ -1,3 +1,0 @@
----
-cover: seven-magic-mountains
----

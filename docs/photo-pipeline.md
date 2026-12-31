@@ -29,9 +29,8 @@ described in [content-folder.md](content-folder.md). That's the only place you
 add or replace a photo. Originals are never served to the browser.
 
 Where the folder lives is configurable: a synced Google Drive folder via
-`photos.config.json` `{ "contentDir": … }` (gitignored), a one-off
-`CONTENT_DIR=…` env var, or by default the in-repo stand-in
-`media-src/content/` (today's placeholders). See
+`photos.config.json` `{ "contentDir": … }` (gitignored) or a one-off
+`CONTENT_DIR=…` env var. With neither, the build stops. See
 [content-folder.md → Setup](content-folder.md#setup).
 
 Originals should be **large JPEG, PNG, WebP or TIFF exports** — not HEIC or

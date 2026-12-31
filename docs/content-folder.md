@@ -4,10 +4,9 @@ One folder decides what's on the site. Folders make series, filenames set the
 order, and markdown files hold the words. `npm run content` turns the folder
 into the site's `content.js` and the web-sized photos.
 
-The folder lives in Google Drive (see [Setup](#setup)). Until that's set up,
-the build reads the in-repo stand-in at `media-src/content/`, which holds
-today's placeholder photos and writing laid out this way, so it doubles as a
-working example.
+The folder lives in Google Drive (see [Setup](#setup)). It isn't in the repo,
+so the build stops if `photos.config.json` (or `CONTENT_DIR`) doesn't point
+at it.
 
 ## At a glance
 

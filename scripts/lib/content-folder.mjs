@@ -29,7 +29,8 @@ const PIECE_KEYS = ["title", "date", "meta", "cover", "alt", "excerpt", "slug", 
 // Where the content folder lives. Resolution order:
 //   1. CONTENT_DIR env var (PHOTOS_SRC still accepted)
 //   2. photos.config.json {contentDir} ({srcDir} still accepted) — gitignored
-//   3. media-src/content/ — the in-repo stand-in (placeholder content)
+// With neither set, the build stops: there is no in-repo fallback, so a
+// fresh clone can't quietly overwrite content.js from the wrong folder.
 export function resolveContentDir(root) {
   const env = process.env.CONTENT_DIR || process.env.PHOTOS_SRC;
   if (env) return { dir: env, from: "CONTENT_DIR env" };
@@ -41,7 +42,12 @@ export function resolveContentDir(root) {
       return { dir: isAbsolute(dir) ? dir : resolve(root, dir), from: "photos.config.json" };
     }
   }
-  return { dir: join(root, "media-src", "content"), from: "default (in-repo stand-in)" };
+  console.error(
+    "No content folder configured.\n" +
+      "Copy photos.config.example.json to photos.config.json and set contentDir,\n" +
+      "or run with CONTENT_DIR=/path/to/folder. See docs/content-folder.md#setup."
+  );
+  process.exit(1);
 }
 
 // "020-Lofoten Trip" → { order: 20, name: "lofoten-trip" }

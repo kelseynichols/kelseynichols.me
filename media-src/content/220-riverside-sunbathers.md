@@ -1,3 +1,0 @@
----
-cover: riverside-sunbathers
----

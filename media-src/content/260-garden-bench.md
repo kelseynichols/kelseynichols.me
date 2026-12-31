@@ -1,3 +1,0 @@
----
-cover: garden-bench
----

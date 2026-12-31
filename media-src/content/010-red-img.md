@@ -1,3 +1,0 @@
----
-alt: Test photo.
----

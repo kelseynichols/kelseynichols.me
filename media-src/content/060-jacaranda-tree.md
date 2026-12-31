@@ -1,3 +1,0 @@
----
-cover: jacaranda-tree
----

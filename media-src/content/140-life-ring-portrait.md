@@ -1,3 +1,0 @@
----
-cover: life-ring-portrait
----

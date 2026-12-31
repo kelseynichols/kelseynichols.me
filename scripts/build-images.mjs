@@ -7,7 +7,7 @@
 // are committed, the content folder is the source of truth.
 //
 // Where the content folder lives: see resolveContentDir in lib/content-folder.mjs
-// (CONTENT_DIR env, photos.config.json {contentDir}, or media-src/content/).
+// (CONTENT_DIR env or photos.config.json {contentDir}).
 //
 // Incremental: a photo is only re-encoded when one of its outputs is missing or
 // older than the original, so re-running on a big folder is quick. Outputs for

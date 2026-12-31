@@ -36,6 +36,22 @@ window.SITE_CONTENT = {
       "src": "media/photos/china-yellow.jpg",
       "alt": ""
     },
+    "tate-modern": {
+      "src": "media/photos/tate-modern.jpg",
+      "alt": ""
+    },
+    "ecuador-blue": {
+      "src": "media/photos/ecuador-blue.jpg",
+      "alt": ""
+    },
+    "hong-kong-towers": {
+      "src": "media/photos/hong-kong-towers.jpg",
+      "alt": ""
+    },
+    "taipei-umbrellas": {
+      "src": "media/photos/taipei-umbrellas.jpg",
+      "alt": ""
+    },
     "flower-shop-double-exposure": {
       "src": "media/photos/flower-shop-double-exposure.png",
       "alt": "Double-exposure of a flower shop street scene."
@@ -84,10 +100,6 @@ window.SITE_CONTENT = {
       "src": "media/photos/jacaranda-tree.png",
       "alt": "A blooming jacaranda tree against a stone wall."
     },
-    "lily-pond": {
-      "src": "media/photos/lily-pond.png",
-      "alt": "Pink water lilies floating on a dark pond."
-    },
     "garden-bench": {
       "src": "media/photos/garden-bench.png",
       "alt": "Three people reading on a bench along a garden boardwalk."
@@ -123,6 +135,18 @@ window.SITE_CONTENT = {
     },
     {
       "cover": "china-yellow"
+    },
+    {
+      "cover": "tate-modern"
+    },
+    {
+      "cover": "ecuador-blue"
+    },
+    {
+      "cover": "hong-kong-towers"
+    },
+    {
+      "cover": "taipei-umbrellas"
     },
     {
       "cover": "flower-shop-double-exposure"
@@ -168,9 +192,6 @@ window.SITE_CONTENT = {
       "cover": "badlands"
     },
     {
-      "cover": "lily-pond"
-    },
-    {
       "web": null
     },
     {
@@ -205,7 +226,6 @@ window.SITE_CONTENT = {
         "kyoto-pagoda",
         "white-temple",
         "jacaranda-tree",
-        "lily-pond",
         "garden-bench",
         "laundromat"
       ]

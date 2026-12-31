@@ -60,6 +60,46 @@ window.PHOTO_MANIFEST = {
       1280
     ]
   },
+  "tate-modern": {
+    "w": 2048,
+    "h": 3088,
+    "widths": [
+      160,
+      320,
+      640,
+      1280
+    ]
+  },
+  "ecuador-blue": {
+    "w": 2048,
+    "h": 3088,
+    "widths": [
+      160,
+      320,
+      640,
+      1280
+    ]
+  },
+  "hong-kong-towers": {
+    "w": 2048,
+    "h": 3088,
+    "widths": [
+      160,
+      320,
+      640,
+      1280
+    ]
+  },
+  "taipei-umbrellas": {
+    "w": 2048,
+    "h": 3088,
+    "widths": [
+      160,
+      320,
+      640,
+      1280
+    ]
+  },
   "flower-shop-double-exposure": {
     "w": 819,
     "h": 1024,
@@ -177,16 +217,6 @@ window.PHOTO_MANIFEST = {
       320,
       640,
       819
-    ]
-  },
-  "lily-pond": {
-    "w": 768,
-    "h": 1024,
-    "widths": [
-      160,
-      320,
-      640,
-      768
     ]
   },
   "garden-bench": {

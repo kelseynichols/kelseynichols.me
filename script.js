@@ -204,6 +204,7 @@
     surfaceOpacity: 0.03,
     scrubberDimOpacity: 0.4,
     colorWritingContinue: "#D23D2D",
+    colorWritingBg: "#9F2105",  // writing card + reading page fill
     fontBody: 11,           // all non-title text
     fontTitle: 32,          // writing card titles
     lineHeightBody: 1.5,
@@ -1284,6 +1285,7 @@
     { key: "colorBg", label: "Background", type: "color" },
     { key: "colorAccent", label: "Foreground", type: "color" },
     { key: "colorWritingContinue", label: "Action", type: "color" },
+    { key: "colorWritingBg", label: "Writing background", type: "color" },
   ];
 
   const THEME_OPACITY_FIELDS = [
@@ -1352,6 +1354,7 @@
       hexToRgba(THEME.colorAccent, THEME.scrubberDimOpacity)
     );
     root.style.setProperty("--color-writing-continue", THEME.colorWritingContinue);
+    root.style.setProperty("--color-writing-bg", THEME.colorWritingBg);
     root.style.setProperty("--font-body", `${THEME.fontBody}px`);
     root.style.setProperty("--font-title", `${THEME.fontTitle}px`);
     root.style.setProperty("--line-height-body", String(THEME.lineHeightBody));

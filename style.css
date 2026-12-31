@@ -53,6 +53,8 @@
   --color-surface: rgba(255, 255, 255, 0.03);
   --color-scrubber-dim: rgba(200, 222, 194, 0.4);
   --color-writing-continue: #D23D2D;
+  /* Fill behind writing: the carousel card and the reading page. */
+  --color-writing-bg: #9F2105;
 
   --font-body: 11px;
   --font-title: 32px;
@@ -375,12 +377,17 @@ img {
   background: var(--color-bg);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 340ms var(--easing);
+  transition: opacity 340ms var(--easing), background-color 340ms var(--easing);
 }
 
 
 .page--panel .panel__backdrop {
   opacity: 1;
+}
+
+/* Writing opens onto its own red, the same fill as its carousel card. */
+.page--panel-reading .panel__backdrop {
+  background-color: var(--color-writing-bg);
 }
 
 /* Pinned to the viewport's bottom-right, behind the About content. Lives
@@ -605,7 +612,7 @@ img {
   line-height: var(--line-height-body);
   letter-spacing: var(--letter-spacing-body);
   text-transform: var(--text-transform);
-  /* The alternative action color (same red as the writing "Continue →"), so
+  /* The alternative action color (the same red as the contact form's Send), so
      Back reads as an action and stands apart from the green everywhere else. */
   color: var(--color-writing-continue);
   opacity: 0.8;
@@ -654,6 +661,17 @@ img {
   line-height: var(--line-height-body);
   text-align: justify;
   color: var(--color-accent);
+}
+
+/* On the red fill the action red disappears and half-opacity text is too faint
+   to read, so Back and the date use the regular foreground color. */
+.reading .reading__back {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.reading .reading__meta {
+  opacity: 0.9;
 }
 
 /* Series grid — reuses the reading panel's back/meta/lede chrome, then lays
@@ -1093,7 +1111,7 @@ img {
 
 /* Writing */
 .item--writing {
-  background: var(--color-surface);
+  background: var(--color-writing-bg);
 }
 
 /* The focused writing card opens the full piece on click (see script.js),
@@ -1115,7 +1133,7 @@ img {
 
 .item--writing .item__meta {
   font-size: var(--font-body);
-  opacity: 0.5;
+  opacity: 0.9;
   letter-spacing: var(--letter-spacing-body);
 }
 
@@ -1130,7 +1148,6 @@ img {
   font-size: var(--font-body);
   line-height: var(--line-height-body);
   color: var(--color-accent);
-  opacity: 0.85;
   letter-spacing: var(--letter-spacing-body);
 }
 
@@ -1142,19 +1159,15 @@ img {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  opacity: 0.9;
-  color: var(--color-writing-continue);
+  color: var(--color-accent);
 }
 
 /* When wired to a full piece, the row reads as a link and its arrow nudges. */
 .item--writing .item__continue--link {
   cursor: pointer;
-  transition: opacity 200ms var(--easing);
 }
 
-.item--writing .item__continue--link:hover,
 .item--writing .item__continue--link:focus-visible {
-  opacity: 1;
   outline: none;
 }
 
@@ -1212,6 +1225,15 @@ img {
 }
 
 .nav__item.is-active {
+  opacity: 1;
+}
+
+/* The dimmed links need more strength to stay readable on the writing red. */
+.page--panel-reading .nav__item:not(.is-active) {
+  opacity: 0.75;
+}
+
+.page--panel-reading .nav__item:not(.is-active):hover {
   opacity: 1;
 }
 

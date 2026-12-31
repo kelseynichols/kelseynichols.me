@@ -174,6 +174,9 @@
     // Haptics (Vibration API — Android only; iOS Safari & desktop no-op)
     haptics: true,
     hapticMs: 6,             // pulse length per photo boundary crossed
+    // Landing position: the reel opens this many frames in, so there's work
+    // on both sides — like switching a camera on mid-roll, not at frame one.
+    startIndex: 3,
   };
 
   const CONFIG = { ...DEFAULTS };
@@ -2750,7 +2753,8 @@
     applyTheme();
     Object.values(panels).forEach((p) => setupPanelReveal(p.el));
 
-    offset = 0;
+    // Open a few frames into the reel (clamped for short reels).
+    offset = Math.max(0, Math.min(countInSet() - 1, CONFIG.startIndex));
     render();
     updateClock();
     setInterval(updateClock, 1000);

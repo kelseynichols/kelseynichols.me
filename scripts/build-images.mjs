@@ -42,8 +42,14 @@ if (result.photos.size === 0) {
 // Target widths span carousel thumbs up to a near-full-viewport focused cover.
 // An original is never upscaled: we keep only targets <= its width, then add the
 // original's own width as the sharpest step (capped at the largest target).
-const TARGET_WIDTHS = [160, 320, 640, 1280];
-const QUALITY = 80;
+// 1080 fits a 3x iPhone's 90vw focused frame (~1050px) without pulling the
+// 1280 file, which desktop retina still gets.
+const TARGET_WIDTHS = [160, 320, 640, 1080, 1280];
+// Film grain is detail WebP works hard to keep: at q80 grainy frames ran
+// ~500KB at 1280px. q72 with the slower, smarter encoder (effort 6) is
+// visually identical at 1:1 and roughly a third smaller.
+const QUALITY = 72;
+const EFFORT = 6;
 
 mkdirSync(OUT_DIR, { recursive: true });
 
@@ -75,7 +81,7 @@ for (const [id, photo] of result.photos) {
         .clone()
         .rotate() // apply EXIF orientation so phone photos aren't sideways
         .resize({ width: widths[i], withoutEnlargement: true })
-        .webp({ quality: QUALITY })
+        .webp({ quality: QUALITY, effort: EFFORT })
         .toFile(outputs[i]);
     }
     built++;

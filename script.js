@@ -406,12 +406,18 @@
       inner.className = "item__inner";
       itemImgs[i] = null;
 
+      // Frames that start in or near focus fetch their full-size file from
+      // the first request (instead of small-then-large, which read as a blurry
+      // photo sharpening late), and the opening frame jumps the queue.
+      const nearStart = Math.abs(i - CONFIG.startIndex) < 2.5;
+
       if (item.type === "photo") {
         const img = document.createElement("img");
-        setPhotoSrc(img, item.src, SIZES.carouselIdle);
-        if (img.srcset) itemImgs[i] = img;
+        setPhotoSrc(img, item.src, nearStart ? SIZES.carousel : SIZES.carouselIdle);
+        if (img.srcset && !nearStart) itemImgs[i] = img;
         img.alt = item.alt || "";
-        img.loading = "lazy";
+        img.loading = nearStart ? "eager" : "lazy";
+        if (i === CONFIG.startIndex) img.fetchPriority = "high";
         img.decoding = "async";
         img.draggable = false;
         inner.appendChild(img);
@@ -420,10 +426,11 @@
         // (CSS box-shadow) stacks a couple of "sheets" behind the frame so it
         // reads as more work waiting inside.
         const img = document.createElement("img");
-        setPhotoSrc(img, item.src, SIZES.carouselIdle);
-        if (img.srcset) itemImgs[i] = img;
+        setPhotoSrc(img, item.src, nearStart ? SIZES.carousel : SIZES.carouselIdle);
+        if (img.srcset && !nearStart) itemImgs[i] = img;
         img.alt = item.alt || "";
-        img.loading = "lazy";
+        img.loading = nearStart ? "eager" : "lazy";
+        if (i === CONFIG.startIndex) img.fetchPriority = "high";
         img.decoding = "async";
         img.draggable = false;
         inner.appendChild(img);
@@ -2179,6 +2186,8 @@
      it uses when returning from a panel. Masks are removed once the last
      line lands, so the chrome's resting DOM is exactly what it was before.
   ---------------------------------------------------------------- */
+  const INTRO_IMAGE_WAIT_MS = 1500;
+
   const INTRO_SELECTORS = [
     ".site-name",
     ".meta__date",
@@ -2203,6 +2212,7 @@
   function finishIntro(els) {
     els.forEach(unwrapRevealMask);
     pageEl.classList.remove("page--intro", "page--intro-in");
+    document.documentElement.classList.remove("booting");
   }
 
   function onIntroVisible() {
@@ -2254,6 +2264,9 @@
       maxDelay = delay;
       delay += THEME.introStagger;
     });
+
+    // The masked start state is in place, so the page can be shown now.
+    document.documentElement.classList.remove("booting");
 
     // Commit the masked start state before opting in, so the browser has two
     // distinct states to transition between.
@@ -2927,7 +2940,12 @@
     }
 
     if (initial.name === "work") {
-      playIntro();
+      // Let the opening photo arrive first so the gallery fades in with it
+      // already there, not as an empty frame it pops into. Capped, so a slow
+      // connection still gets the intro promptly.
+      const first = itemNodes[CONFIG.startIndex]?.querySelector("img");
+      const ready = first && first.decode ? first.decode().catch(() => {}) : Promise.resolve();
+      Promise.race([ready, new Promise((r) => setTimeout(r, INTRO_IMAGE_WAIT_MS))]).then(playIntro);
     } else {
       // Deep-linked straight into a panel. Skip the gallery intro entirely and
       // play that panel's own line reveal instead; Work stays retracted behind

@@ -41,8 +41,8 @@ camera RAW, which `sharp` can't read (the build stops and names the file).
 runs `scripts/build-images.mjs` (the [`sharp`](https://sharp.pixelplumbing.com/)
 library). `npm run images` runs just the image half.
 
-For each photo it writes WebP copies at up to four widths —
-**160 / 320 / 640 / 1280** — into `media/photos/<id>-<w>.webp`, where the id is
+For each photo it writes WebP copies (quality 72, effort 6) at up to five
+widths — **160 / 320 / 640 / 1080 / 1280** — into `media/photos/<id>-<w>.webp`, where the id is
 the filename without its number prefix (`01-iceberg.jpg` → `iceberg`). It never
 upscales: a photo smaller than 1280px just gets fewer sizes, and its own full
 width is added as the sharpest step. EXIF rotation is applied, so phone photos

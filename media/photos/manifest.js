@@ -7,6 +7,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -17,6 +18,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -27,6 +29,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -37,6 +40,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -57,6 +61,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -67,6 +72,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -77,6 +83,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -87,6 +94,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },
@@ -97,6 +105,7 @@ window.PHOTO_MANIFEST = {
       160,
       320,
       640,
+      1080,
       1280
     ]
   },

@@ -892,6 +892,21 @@ img {
 /* First load only. The reveal is a longer, more deliberate arrival than the
    panel-return, and .page--intro-in is the state being transitioned TO, so
    this governs the intro without touching either panel transition. */
+/* Until script.js takes over (the <html> starts with .booting), show only the
+   background. Otherwise a phone paints the header and menu in their final
+   places while the script downloads, then the intro hides them and slides
+   them back in: a visible flash. The script removes .booting once the intro's
+   start state is set. Failsafe: if the script never runs, show the page after
+   6s rather than leave it blank. */
+.booting .page {
+  opacity: 0;
+  animation: boot-failsafe 0s linear 6s forwards;
+}
+
+@keyframes boot-failsafe {
+  to { opacity: 1; }
+}
+
 .page--intro-in .stage {
   transition: opacity var(--intro-stage-fade) var(--easing),
               transform var(--intro-stage-scale) var(--easing);

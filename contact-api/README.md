@@ -9,8 +9,8 @@ the site's code.
 form on kelseynichols.me  →  POST /api/contact (Vercel)  →  Resend  →  your inbox
 ```
 
-Status: **built, not deployed.** Until it is, the form tells visitors it
-isn't hooked up yet and points to Instagram.
+Status: **live** at `https://kelseynicholsme.vercel.app/api/contact` (Vercel
+project root directory: `contact-api`). Messages go to the inbox set in Vercel (CONTACT_TO).
 
 ## What it does
 

@@ -645,6 +645,100 @@ img {
   color: var(--color-accent);
 }
 
+/* Errors: a warm pale yellow that stands apart from the pink text on the
+   red page (about 7:1 contrast). The field with the problem gets the same
+   color on its label and baseline. */
+.contact {
+  --color-error: #FFD27A;
+}
+
+.contact__status.is-error,
+.contact__status.is-error a {
+  color: var(--color-error);
+}
+
+.contact__status a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.field--error .field__label,
+.field--error .field__input:focus + .field__label {
+  color: var(--color-error);
+}
+
+.panel.is-in .field--error .field__line,
+.field--error .field__line {
+  background: var(--color-error);
+}
+
+/* Message box grows with what's typed (no tiny scrolling window). */
+.field__input--area {
+  field-sizing: content;
+  /* Three lines to start (matches the old fixed box), then grows. */
+  min-height: calc(3lh + 30px);
+  max-height: 16em;
+  overflow-y: auto;
+}
+
+/* After sending: the form steps aside for a bigger confirmation. */
+.contact__sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 8px;
+  animation: contact-sent-in 420ms var(--easing) both;
+}
+
+.contact__sent[hidden],
+.contact__form[hidden] {
+  display: none;
+}
+
+.contact__sent-text {
+  font-size: calc(var(--font-reading) * 1.9);
+  line-height: 1.2;
+  letter-spacing: var(--letter-spacing-body);
+  text-transform: lowercase;
+  color: var(--color-accent);
+  outline: none;
+}
+
+.contact__again {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+  font-family: var(--font-stack);
+  font-size: var(--font-body);
+  letter-spacing: var(--letter-spacing-body);
+  text-transform: var(--text-transform);
+  padding: 8px 2px;
+  cursor: pointer;
+  transition: opacity 220ms var(--easing);
+}
+
+.contact__again:hover {
+  opacity: 0.7;
+}
+
+@keyframes contact-sent-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* iPhones zoom the whole page into any field under 16px, which made typing
+   jump around. Touch screens get 16px text in the fields. */
+@media (hover: none) and (pointer: coarse) {
+  .field__input {
+    font-size: 16px;
+  }
+}
+
 .contact__submit[disabled] {
   cursor: default;
   opacity: 0.5;

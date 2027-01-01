@@ -169,6 +169,12 @@
             <p class="contact__status" id="contactStatus" role="status" aria-live="polite"></p>
           </form>
 
+          <!-- Shown in place of the form once a message has gone through. -->
+          <div class="contact__sent" id="contactSent" hidden>
+            <p class="contact__sent-text" tabindex="-1">sent. i'll write back.</p>
+            <button class="contact__again" type="button" id="contactAgain">send another</button>
+          </div>
+
           <!-- Social links as icons only, in the same 1px outline style as
                the header icons. -->
           <p class="contact__social" data-reveal-block>

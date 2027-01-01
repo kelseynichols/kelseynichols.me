@@ -2765,7 +2765,39 @@
     if (!form) return;
     const submit = form.querySelector(".contact__submit");
     const status = document.getElementById("contactStatus");
-    const say = (text) => { if (status) status.textContent = text; };
+    const sentBox = document.getElementById("contactSent");
+    const againBtn = document.getElementById("contactAgain");
+    const INSTAGRAM = '<a href="https://www.instagram.com/kelsey_nichols/" target="_blank" rel="noopener">@kelsey_nichols</a>';
+    // Status line. `html` is only ever one of the fixed strings in this file.
+    const say = (text, { error = false, html = false } = {}) => {
+      if (!status) return;
+      if (html) status.innerHTML = text; else status.textContent = text;
+      status.classList.toggle("is-error", error && !!text);
+    };
+    // Flag the field with the problem and put the cursor in it.
+    const flag = (input, text) => {
+      input.closest(".field")?.classList.add("field--error");
+      say(text, { error: true });
+      input.focus();
+    };
+    // Typing into a flagged field clears its error.
+    form.querySelectorAll(".field__input").forEach((input) => {
+      input.addEventListener("input", () => {
+        const field = input.closest(".field");
+        if (field?.classList.contains("field--error")) {
+          field.classList.remove("field--error");
+          if (!form.querySelector(".field--error")) say("");
+        }
+      });
+    });
+    if (againBtn) {
+      againBtn.addEventListener("click", () => {
+        sentBox.hidden = true;
+        form.hidden = false;
+        say("");
+        form.querySelector(".field__input")?.focus();
+      });
+    }
     let sending = false;
 
     form.addEventListener("submit", async (e) => {
@@ -2782,12 +2814,15 @@
         company: field("company"), // spam trap
       };
 
-      if (!payload.message) { say("add a message first."); return; }
+      form.querySelectorAll(".field--error").forEach((f) => f.classList.remove("field--error"));
       if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-        say("add your email so i can write back.");
+        flag(form.elements.email, payload.email
+          ? "that email doesn't look right. check it so i can write back."
+          : "add your email so i can write back.");
         return;
       }
-      if (!CONTACT_ENDPOINT) { say(CONTACT_FALLBACK); return; }
+      if (!payload.message) { flag(form.elements.message, "add a message first."); return; }
+      if (!CONTACT_ENDPOINT) { say(CONTACT_FALLBACK, { error: true }); return; }
 
       sending = true;
       if (submit) { submit.disabled = true; submit.textContent = "Sending"; }
@@ -2800,10 +2835,15 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         form.reset();
-        say("sent. i'll write back.");
+        say("");
+        form.hidden = true;
+        if (sentBox) {
+          sentBox.hidden = false;
+          sentBox.querySelector(".contact__sent-text")?.focus();
+        }
       } catch (err) {
         console.error("Contact form failed:", err);
-        say("that didn't send. try again, or find me on instagram: @kelsey_nichols");
+        say(`that didn't send. try again, or find me on instagram: ${INSTAGRAM}`, { error: true, html: true });
       } finally {
         sending = false;
         if (submit) { submit.disabled = false; submit.textContent = "Send"; }

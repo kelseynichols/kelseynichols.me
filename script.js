@@ -2023,6 +2023,10 @@
   // How far into the last line's exit Work starts coming in (fraction of the
   // line duration). Lower = more overlap / faster-feeling handoff.
   const PANEL_EXIT_OVERLAP = 0.15;
+  // Work -> panel: the text waits until the gallery has faded out (matches the
+  // 320ms stage fade in the CSS), so it runs alone like Contact -> About does.
+  const PANEL_OPEN_FROM_WORK_MS = 320;
+  let panelOpenTimer = null;
 
   function splitLines(el) {
     const text = el.dataset.text != null ? el.dataset.text : el.textContent;
@@ -2520,13 +2524,18 @@
     pageEl.classList.remove("page--panel-leaving");
     pageEl.classList.add("page--panel");
     pageEl.classList.add(`page--panel-${p.name}`);
-    revealPanelLines(p);
+    if (panelOpenTimer) clearTimeout(panelOpenTimer);
+    panelOpenTimer = setTimeout(() => {
+      panelOpenTimer = null;
+      if (activePanel === p) revealPanelLines(p);
+    }, PANEL_OPEN_FROM_WORK_MS);
   }
 
   // Close the active panel back to Work: mask the lines out while the backdrop
   // stays opaque, then hand off to Work once they've gone.
   function closePanel(p) {
     if (!p) return;
+    if (panelOpenTimer) { clearTimeout(panelOpenTimer); panelOpenTimer = null; }
     activePanel = null;
     p.el.setAttribute("aria-hidden", "true");
     updateNavActive("work");
@@ -2556,6 +2565,7 @@
   // once it's gone.
   function switchPanel(from, to) {
     if (panelCloseTimer) { clearTimeout(panelCloseTimer); panelCloseTimer = null; }
+    if (panelOpenTimer) { clearTimeout(panelOpenTimer); panelOpenTimer = null; }
 
     // If an earlier switch's exit was interrupted before it finished, snap it
     // away instantly first so we don't end up with two panels' classes live.

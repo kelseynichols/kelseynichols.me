@@ -897,6 +897,18 @@ img {
               transform var(--intro-stage-scale) var(--easing);
 }
 
+/* Behind an open panel, take the faded-out gallery off screen entirely once
+   its fade is done, so a phone isn't still compositing (and scaling) every
+   photo while the panel's text slides in. On iPhone, doing both at once made
+   Work -> About skip its animation and snap to the end. Only on the way in:
+   returning to Work uses .stage's own transition, where visibility switches
+   back immediately. */
+.page--panel .stage {
+  visibility: hidden;
+  transition: opacity 320ms var(--easing), transform 560ms var(--easing),
+    visibility 0s linear 320ms;
+}
+
 /* Filters and scrubber travel a short distance back into place as Work comes
    forward, landing just after the carousel. The delay lives on this (visible)
    rule so it only applies on the way IN — CSS transitions take their delay

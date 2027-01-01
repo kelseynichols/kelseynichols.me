@@ -419,12 +419,6 @@ img {
 
 .page--panel .panel__backdrop {
   opacity: 1;
-  /* Coming from Work the red fills the whole screen, so it eases in over a
-     longer, even curve instead of the snappy site easing (which put it at
-     ~90% in the first 0.1s and felt like a flash). Transitions use the
-     target state's rule, so this only affects opening; closing is unchanged. */
-  transition: opacity 520ms cubic-bezier(0.45, 0, 0.25, 1),
-    background-color 520ms cubic-bezier(0.45, 0, 0.25, 1);
 }
 
 
@@ -523,6 +517,25 @@ img {
 /* Contact sits on the red backdrop, where the red hover would vanish. */
 .about__link:hover,
 .contact__link:hover {
+  opacity: 0.7;
+}
+
+.contact__social {
+  display: flex;
+  gap: 14px;
+  /* Nudged left so the first icon's outline lines up with the text edge. */
+  margin-left: -3.5px;
+  line-height: 0;
+}
+
+.contact__icon {
+  display: inline-block;
+  color: var(--color-accent);
+  transition: opacity 200ms var(--easing);
+}
+
+.contact__icon:hover,
+.contact__icon:focus-visible {
   opacity: 0.7;
 }
 
@@ -859,7 +872,9 @@ img {
 }
 
 .panel.is-in .line__inner,
-.page--intro-in .line__inner {
+/* Intro masks only: unscoped, this also forced any panel opened during the
+   ~2s intro straight to its end state, so About/Contact didn't slide in. */
+.page--intro-in .line__inner--intro {
   transform: translateY(0);
   transition-delay: var(--reveal-delay, 0ms);
 }

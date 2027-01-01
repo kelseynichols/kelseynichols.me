@@ -2041,7 +2041,6 @@
   // How far into the last line's exit Work starts coming in (fraction of the
   // line duration). Lower = more overlap / faster-feeling handoff.
   const PANEL_EXIT_OVERLAP = 0.15;
-  const PANEL_OPEN_TEXT_DELAY = 260; // ms: text waits for the red to come up
 
   function splitLines(el) {
     const text = el.dataset.text != null ? el.dataset.text : el.textContent;
@@ -2140,11 +2139,11 @@
   // reveal [data-reveal-block] elements as single masked blocks. Delays run at
   // a constant cadence (bigger step for the .panel__lede header). Returns the
   // largest delay assigned, used to time the exit handoff.
-  function setupPanelReveal(root, startDelay = 0) {
+  function setupPanelReveal(root) {
     const targets = root.querySelectorAll("[data-reveal], [data-reveal-block]");
     const stagger = THEME.aboutRevealStagger;
     const headerStep = stagger * (THEME.aboutHeaderStaggerMult || 1);
-    let delay = startDelay;
+    let delay = 0;
     let maxDelay = 0;
 
     targets.forEach((el) => {
@@ -2262,6 +2261,9 @@
     let maxDelay = delay;
     els.forEach((el) => {
       const inner = wrapRevealMask(el);
+      // Tag the intro's own masks so .page--intro-in only reveals these, not
+      // a panel's lines if About/Contact is opened while the intro is running.
+      inner.classList.add("line__inner--intro");
       inner.style.setProperty("--reveal-delay", `${Math.round(delay)}ms`);
       maxDelay = delay;
       delay += THEME.introStagger;
@@ -2499,15 +2501,14 @@
     });
   }
 
-  // Reveal a panel's lines from scratch. `startDelay` holds the first line
-  // back (used when coming from Work, so the text follows the red in).
-  function revealPanelLines(p, startDelay = 0) {
+  // Reveal a panel's lines from scratch (backdrop assumed already up).
+  function revealPanelLines(p) {
     p.el.scrollTop = 0;
     p.el.classList.add("panel--no-anim");
     p.el.classList.remove("is-in");
     p.el.classList.add("is-active");
     requestAnimationFrame(() => {
-      p.maxDelay = setupPanelReveal(p.el, startDelay);
+      p.maxDelay = setupPanelReveal(p.el);
       void p.el.offsetWidth;
       p.el.classList.remove("panel--no-anim");
       requestAnimationFrame(() => p.el.classList.add("is-in"));
@@ -2537,9 +2538,7 @@
     pageEl.classList.remove("page--panel-leaving");
     pageEl.classList.add("page--panel");
     pageEl.classList.add(`page--panel-${p.name}`);
-    // The red backdrop fades up first (see .page--panel .panel__backdrop);
-    // the text starts once it's mostly in, as it does between About/Contact.
-    revealPanelLines(p, PANEL_OPEN_TEXT_DELAY);
+    revealPanelLines(p);
   }
 
   // Close the active panel back to Work: mask the lines out while the backdrop

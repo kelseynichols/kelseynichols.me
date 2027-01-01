@@ -224,7 +224,7 @@
     colorAccent: "#F2D5CE",
     surfaceOpacity: 0.03,
     scrubberDimOpacity: 0.4,
-    colorWritingContinue: "#9F2105",
+    colorWritingContinue: "#C13515",
     colorHover: "#C13515",
     colorPageRed: "#9F2105",
     fontBody: 11,           // all non-title text

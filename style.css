@@ -52,7 +52,7 @@
   --color-accent: #F2D5CE;
   --color-surface: rgba(255, 255, 255, 0.03);
   --color-scrubber-dim: rgba(242, 213, 206, 0.4);
-  --color-writing-continue: #9F2105;
+  --color-writing-continue: #C13515;
   /* Hover, current menu item, current tick + triangle: the About/Contact
      red, lightened so thin text and 1px lines read as the same red as the
      big red page (small marks on dark look darker than a solid block). */

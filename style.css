@@ -422,41 +422,6 @@ img {
 }
 
 
-/* Pinned to the viewport's bottom-right, behind the About content. Lives
-   outside the panel (which is transformed + scrollable) so it stays fixed. */
-.about__video {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  z-index: 4;
-  width: 40vw;
-  max-width: 520px;
-  height: auto;
-  display: block;
-  object-fit: contain;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 520ms var(--easing), transform 620ms var(--easing);
-}
-
-/* Hidden by default; the "Show About video" debug toggle re-enables it via
-   the .about-video-enabled class on <html>. */
-:root:not(.about-video-enabled) .about__video {
-  display: none;
-}
-
-.page--panel-about .about__video {
-  opacity: 1;
-  transform: none;
-}
-
-/* Hide again as soon as the About view starts closing. */
-.page--panel-about.page--panel-leaving .about__video {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
 .about__body {
   font-size: var(--font-reading);
   line-height: var(--line-height-body);
@@ -1906,11 +1871,6 @@ img {
   .panel__inner {
     padding: 104px 0 104px;
     gap: 24px;
-  }
-
-  .about__video {
-    width: 62vw;
-    max-width: 320px;
   }
 }
 

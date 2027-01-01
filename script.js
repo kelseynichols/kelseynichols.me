@@ -243,7 +243,6 @@
     aboutHeaderStaggerMult: 2, // header (lede) lines stagger this much more
     aboutLineDurationMs: 600,  // per-line slide duration (identical for entrance + exit)
     aboutRevealEasing: "easeOutCirc", // per-line curve, same for entrance + exit
-    aboutVideoEnabled: false, // halftone loop in the corner, off by default
     // First-load intro (page chrome reveals through the About line masks
     // while the gallery plays its Work-entry transition)
     introStartMs: 80,
@@ -1542,7 +1541,6 @@
     root.style.setProperty("--tick-max-height", `${THEME.tickMaxHeight}px`);
     root.style.setProperty("--intro-stage-fade", `${THEME.introStageFadeMs}ms`);
     root.style.setProperty("--intro-stage-scale", `${THEME.introStageScaleMs}ms`);
-    root.classList.toggle("about-video-enabled", !!THEME.aboutVideoEnabled);
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute("content", THEME.colorBg);
@@ -1866,15 +1864,6 @@
       setValue: (v) => { THEME.aboutRevealEasing = v; },
     }, applyTheme);
 
-    addSectionTitle(debugAboutControls, "Video");
-    addDebugRow(debugAboutControls, {
-      key: "aboutVideoEnabled",
-      label: "Show About video",
-      type: "checkbox",
-      getValue: () => THEME.aboutVideoEnabled,
-      setValue: (v) => { THEME.aboutVideoEnabled = v; },
-    }, applyTheme);
-
     addSectionTitle(debugAboutControls, "Preview");
     const previewRow = document.createElement("div");
     previewRow.className = "debug__mode-row";
@@ -1998,13 +1987,6 @@
       const valueEl = easingSelect.parentElement.querySelector(".debug__value");
       const found = Array.from(easingSelect.options).find((o) => o.value === THEME.aboutRevealEasing);
       if (valueEl && found) valueEl.textContent = found.text;
-    }
-
-    const videoToggle = document.getElementById("dbg-aboutVideoEnabled");
-    if (videoToggle) {
-      videoToggle.checked = !!THEME.aboutVideoEnabled;
-      const valueEl = videoToggle.parentElement.querySelector(".debug__value");
-      if (valueEl) valueEl.textContent = videoToggle.checked ? "On" : "Off";
     }
   }
 
@@ -2616,10 +2598,10 @@
   const PANEL_ROUTES = ["about", "contact", "all"];
 
   const ROUTE_TITLES = {
-    work: "Kelsey Nichols — Creative",
-    about: "Kelsey Nichols — About",
-    contact: "Kelsey Nichols — Contact",
-    all: "Kelsey Nichols — All work",
+    work: "kelsey nichols",
+    about: "kelsey nichols",
+    contact: "kelsey nichols",
+    all: "kelsey nichols",
   };
 
   // Parse the pathname into { name, slug }. Reading pieces are a two-part
@@ -2640,11 +2622,11 @@
 
   function setRouteTitle(name, slug) {
     if (name === "reading" && slug && WRITING[slug]) {
-      document.title = `Kelsey Nichols — ${(WRITING[slug].title || "").replace(/\.$/, "")}`;
+      document.title = "kelsey nichols";
       return;
     }
     if (name === "series" && slug && SERIES[slug]) {
-      document.title = `Kelsey Nichols — ${(SERIES[slug].title || "").replace(/\.$/, "")}`;
+      document.title = "kelsey nichols";
       return;
     }
     document.title = ROUTE_TITLES[name] || ROUTE_TITLES.work;

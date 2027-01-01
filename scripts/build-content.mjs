@@ -59,7 +59,7 @@ window.SITE_CONTENT = {
 writeFileSync(join(root, "content.js"), out);
 
 const counts = result.pieces.reduce((acc, p) => {
-  const kind = p.archive ? "end card" : "web" in p ? "web" : p.photos ? "series" : p.writing ? (p.cover ? "photo-essay" : "writing") : "photo";
+  const kind = p.archive ? "end card" : p.opens ? "note" : "web" in p ? "web" : p.photos ? "series" : p.writing ? (p.cover ? "photo-essay" : "writing") : "photo";
   acc[kind] = (acc[kind] || 0) + 1;
   return acc;
 }, {});

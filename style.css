@@ -49,14 +49,21 @@
 ---------------------------------------------------------------- */
 :root {
   --color-bg: #120C0B;
-  --color-accent: #F1DEDA;
+  --color-accent: #F2D5CE;
   --color-surface: rgba(255, 255, 255, 0.03);
-  --color-scrubber-dim: rgba(241, 222, 218, 0.4);
-  --color-writing-continue: #D23D2D;
-  /* Hover text color: the About/Contact red. */
-  --color-hover: #9F2105;
+  --color-scrubber-dim: rgba(242, 213, 206, 0.4);
+  --color-writing-continue: #9F2105;
+  /* Hover, current menu item, current tick + triangle: the About/Contact
+     red, lightened so thin text and 1px lines read as the same red as the
+     big red page (small marks on dark look darker than a solid block). */
+  --color-hover: #C13515;
+  /* About/Contact page background. */
+  --color-page-red: #9F2105;
 
   --font-body: 11px;
+  /* Paragraphs on About and Contact: two steps up from the body size so
+     longer reading is comfortable. */
+  --font-reading: 13px;
   --font-title: 32px;
   --line-height-body: 1.5;
   --line-height-title: 1.3;
@@ -401,10 +408,10 @@ img {
    unchanged. Switching between the two keeps the red (no fade through dark). */
 .page--panel-about .panel__backdrop,
 .page--panel-contact .panel__backdrop {
-  background: #9F2105;
+  background: var(--color-page-red);
 }
 
-/* The red Send button (#D23D2D) disappears on the red backdrop, so on
+/* The red Send button (#9F2105) disappears on the red backdrop, so on
    Contact the action color follows the text color instead. */
 .contact.panel {
   --color-writing-continue: var(--color-accent);
@@ -451,7 +458,7 @@ img {
 }
 
 .about__body {
-  font-size: var(--font-body);
+  font-size: var(--font-reading);
   line-height: var(--line-height-body);
   text-align: justify;
   color: var(--color-accent);
@@ -492,8 +499,29 @@ img {
 /* ----------------------------------------------------------------
    Contact view
 ---------------------------------------------------------------- */
+.contact__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.about__link,
+.contact__link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: opacity 200ms var(--easing);
+}
+
+/* Contact sits on the red backdrop, where the red hover would vanish. */
+.about__link:hover,
+.contact__link:hover {
+  opacity: 0.7;
+}
+
 .contact__intro {
-  font-size: var(--font-body);
+  font-size: var(--font-reading);
   line-height: var(--line-height-body);
   letter-spacing: var(--letter-spacing-body);
   color: color-mix(in srgb, var(--color-accent) 78%, transparent);
@@ -613,6 +641,24 @@ img {
 
 .contact__submit:hover {
   opacity: 0.7;
+}
+
+.contact__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact__status {
+  min-height: 1.6em;
+  margin-top: 12px;
+  font-size: var(--font-body);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-body);
+  text-transform: lowercase;
+  color: var(--color-accent);
 }
 
 .contact__submit[disabled] {
@@ -985,14 +1031,79 @@ img {
 }
 
 /* Voice vs frame: the site's chrome (name, menu, date, edge markings, form
-   labels, buttons) stays uppercase; Kelsey talking (About, Contact intro,
-   writing and series text) is all lowercase. */
-.panel__lede,
+   labels, buttons, page titles, card titles in the reel) stays uppercase;
+   Kelsey talking (About and Contact paragraphs, card text under a title,
+   writing pieces, series intros) is lowercase. */
+.panel__lede-line,
+.about__line {
+  display: block;
+}
+
+.about__line--strong {
+  /* The one key line, in the original site green. */
+  color: #C8DEC2;
+  /* A little air around it, less than a paragraph gap. */
+  margin: 1em 0;
+}
+
+/* Phones: a touch smaller so "IN PROGRESS." (12 characters, kept together)
+   fits on one line down to ~320px wide instead of stranding "IN". */
+@media (max-width: 768px) {
+  .about__lede {
+    font-size: min(calc(var(--font-title) * var(--about-lede-scale, 1.5)), 10vw);
+  }
+}
+
 .about__body,
 .contact__intro,
+.item--writing .item__body,
 .reading__para,
 .series__intro {
   text-transform: lowercase;
+}
+
+/* Viewfinder: corner brackets and centre marks around the focused frame,
+   like the frame lines in a camera's viewfinder. One fixed box the size of
+   the focused item (photo + its border), centred in the stage; it never
+   moves, so scrolling costs nothing. Drawn with background gradients: each
+   line is a 1px-thick gradient placed at a corner or edge midpoint. */
+.viewfinder {
+  --vf-color: var(--color-hover);
+  --vf-w: 1px;
+  --vf-len: 28px;
+  --vf-tick: 14px;
+  --vf-line: linear-gradient(var(--vf-color), var(--vf-color));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--focused-size);
+  height: calc(var(--focused-size) * var(--item-aspect));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.55;
+  background:
+    /* corners: a horizontal and a vertical stroke each */
+    var(--vf-line) 0 0 / var(--vf-len) var(--vf-w) no-repeat,
+    var(--vf-line) 0 0 / var(--vf-w) var(--vf-len) no-repeat,
+    var(--vf-line) 100% 0 / var(--vf-len) var(--vf-w) no-repeat,
+    var(--vf-line) 100% 0 / var(--vf-w) var(--vf-len) no-repeat,
+    var(--vf-line) 0 100% / var(--vf-len) var(--vf-w) no-repeat,
+    var(--vf-line) 0 100% / var(--vf-w) var(--vf-len) no-repeat,
+    var(--vf-line) 100% 100% / var(--vf-len) var(--vf-w) no-repeat,
+    var(--vf-line) 100% 100% / var(--vf-w) var(--vf-len) no-repeat,
+    /* centre marks: top, left, right (the bottom centre is where the
+       film-strip caption prints, so it has no mark) */
+    var(--vf-line) 50% 0 / var(--vf-w) var(--vf-tick) no-repeat,
+    var(--vf-line) 0 50% / var(--vf-tick) var(--vf-w) no-repeat,
+    var(--vf-line) 100% 50% / var(--vf-tick) var(--vf-w) no-repeat;
+}
+
+@media (max-width: 768px) {
+  .viewfinder {
+    --vf-len: 16px;
+    --vf-tick: 8px;
+  }
 }
 
 /* Photos-only reel: the filter icons have nothing to filter (see
@@ -1213,6 +1324,9 @@ img {
   line-height: var(--line-height-title);
   color: var(--color-accent);
   letter-spacing: var(--letter-spacing-title);
+  /* Monospace gives a comma a full-width cell, so ", " read as a double
+     space at title size. Tighten the spaces a little. */
+  word-spacing: -0.3em;
 }
 
 .item--writing .item__body {
@@ -1304,6 +1418,13 @@ img {
 
 .nav__item.is-active {
   opacity: 1;
+  color: var(--color-hover);
+}
+
+/* On the red pages the current item can't be red; it stays the font color. */
+.page--panel-about .nav__item.is-active,
+.page--panel-contact .nav__item.is-active {
+  color: var(--color-accent);
 }
 
 .location {
@@ -1637,7 +1758,7 @@ img {
 
 /* The scrubber's red: the focused tick and its triangle, plus any tick
    under the pointer. */
-.tick.is-active,
+.tick.is-current,
 .tick.is-hovered {
   background: var(--color-hover);
 }

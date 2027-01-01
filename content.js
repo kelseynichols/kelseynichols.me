@@ -96,10 +96,6 @@ window.SITE_CONTENT = {
       "src": "media/photos/white-temple.png",
       "alt": "Ornate white temple architecture against clouds."
     },
-    "jacaranda-tree": {
-      "src": "media/photos/jacaranda-tree.png",
-      "alt": "A blooming jacaranda tree against a stone wall."
-    },
     "garden-bench": {
       "src": "media/photos/garden-bench.png",
       "alt": "Three people reading on a bench along a garden boardwalk."
@@ -119,43 +115,59 @@ window.SITE_CONTENT = {
   },
   pieces: [
     {
-      "cover": "taiwan-red"
+      "cover": "taiwan-red",
+      "meta": "Jiufen, Taiwan · 2026"
     },
     {
-      "cover": "montana-red"
+      "cover": "montana-red",
+      "meta": "Montana · 2026"
     },
     {
-      "cover": "japan-red"
+      "title": "hi, i'm kelsey.",
+      "excerpt": "a few places i've been and what i saw there. bear with me while i build the rest.",
+      "opens": "about"
     },
     {
-      "cover": "neon-cafe"
+      "cover": "japan-red",
+      "meta": "Tokyo · 2026"
     },
     {
-      "cover": "guate-yellow"
+      "cover": "neon-cafe",
+      "meta": "London · 2026"
     },
     {
-      "cover": "china-yellow"
+      "cover": "guate-yellow",
+      "meta": "Antigua, Guatemala · 2025"
     },
     {
-      "cover": "tate-modern"
+      "cover": "china-yellow",
+      "meta": "Hong Kong · 2026"
     },
     {
-      "cover": "ecuador-blue"
+      "cover": "tate-modern",
+      "meta": "London · 2026"
     },
     {
-      "cover": "hong-kong-towers"
+      "cover": "ecuador-blue",
+      "meta": "Quito, Ecuador · 2025"
     },
     {
-      "cover": "taipei-umbrellas"
+      "cover": "hong-kong-towers",
+      "meta": "Hong Kong · 2026"
     },
     {
-      "cover": "flower-shop-double-exposure"
+      "cover": "taipei-umbrellas",
+      "meta": "Taipei · 2026"
+    },
+    {
+      "cover": "flower-shop-double-exposure",
+      "meta": "New York · 2025"
     },
     {
       "cover": "iceberg",
-      "slug": "lofoten",
-      "title": "Lofoten",
-      "meta": "Norway · 2024",
+      "slug": "greenland",
+      "title": "Greenland",
+      "meta": "Greenland · 2024",
       "photos": [
         "iceberg",
         "nordic-bathhouse",
@@ -168,25 +180,24 @@ window.SITE_CONTENT = {
       ]
     },
     {
-      "cover": "jacaranda-tree"
+      "cover": "white-temple",
+      "meta": "Chiang Rai, Thailand · 2025"
     },
     {
-      "cover": "white-temple"
+      "cover": "badlands",
+      "meta": "Badlands, South Dakota · 2025"
     },
     {
-      "cover": "badlands"
+      "cover": "life-ring-portrait",
+      "meta": "Svalbard · 2025"
     },
     {
-      "cover": "life-ring-portrait"
+      "cover": "seven-magic-mountains",
+      "meta": "Nevada · 2025"
     },
     {
-      "cover": "seven-magic-mountains"
-    },
-    {
-      "cover": "iceberg"
-    },
-    {
-      "cover": "laundromat"
+      "cover": "laundromat",
+      "meta": "Guatemala · 2025"
     },
     {
       "cover": "kyoto-pagoda",
@@ -196,28 +207,33 @@ window.SITE_CONTENT = {
       "photos": [
         "kyoto-pagoda",
         "white-temple",
-        "jacaranda-tree",
         "garden-bench",
         "laundromat"
       ]
     },
     {
-      "cover": "arched-balconies"
+      "cover": "arched-balconies",
+      "meta": "Mexico City · 2025"
     },
     {
-      "cover": "riverside-sunbathers"
+      "cover": "riverside-sunbathers",
+      "meta": "Oslo · 2025"
     },
     {
-      "cover": "tropical-beach"
+      "cover": "tropical-beach",
+      "meta": "Moorea · 2026"
     },
     {
-      "cover": "lake-backflip"
+      "cover": "lake-backflip",
+      "meta": "Norway · 2025"
     },
     {
-      "cover": "garden-bench"
+      "cover": "garden-bench",
+      "meta": "Laos · 2025"
     },
     {
-      "cover": "brick-balconies"
+      "cover": "brick-balconies",
+      "meta": "Copenhagen · 2025"
     },
     {
       "archive": true,

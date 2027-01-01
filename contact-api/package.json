@@ -1,0 +1,6 @@
+{
+  "name": "kelseynichols-contact-api",
+  "private": true,
+  "type": "module",
+  "description": "Contact form endpoint for kelseynichols.me (Vercel Function + Resend). See README.md."
+}

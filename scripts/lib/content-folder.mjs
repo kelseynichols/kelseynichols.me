@@ -24,7 +24,9 @@ const MD_EXT = /\.md$/i;
 // Frontmatter keys each kind of markdown file understands. Anything else is
 // reported as a warning (likely a typo) rather than silently ignored.
 const SERIES_KEYS = ["title", "date", "meta", "cover", "alt", "excerpt", "slug"];
-const PIECE_KEYS = ["title", "date", "meta", "cover", "alt", "excerpt", "slug", "web"];
+const PIECE_KEYS = ["title", "date", "meta", "cover", "alt", "excerpt", "slug", "web", "opens"];
+// Pages a card can open with `opens:` (e.g. the "hi, i'm kelsey" card → About).
+const OPENS_PAGES = ["about", "contact"];
 
 // Where the content folder lives. Resolution order:
 //   1. CONTENT_DIR env var (PHOTOS_SRC still accepted)
@@ -199,7 +201,7 @@ export function readContentFolder(dir) {
         if (str(data.alt)) piece.alt = str(data.alt);
       }
       Object.assign(piece, pieceFields(data, paragraphs, entry, entry.full));
-      if (!piece.cover && !piece.writing && !("web" in piece)) {
+      if (!piece.cover && !piece.writing && !("web" in piece) && !piece.opens) {
         problems.warn(`${entry.full}: no writing, cover or web link — it will show as an empty card`);
       }
       pieces.push(piece);
@@ -221,6 +223,11 @@ export function readContentFolder(dir) {
     if (str(data.excerpt)) out.excerpt = str(data.excerpt);
     if (paragraphs.length) out.writing = paragraphs;
     if ("web" in data) out.web = str(data.web) || null;
+    if (str(data.opens)) {
+      const page = str(data.opens).toLowerCase();
+      if (OPENS_PAGES.includes(page)) out.opens = page;
+      else problems.warn(`${path}: opens: "${data.opens}" isn't a page (use ${OPENS_PAGES.join(" or ")})`);
+    }
     return out;
   }
 
@@ -327,7 +334,7 @@ export function tidyOrphanedMarkdown(dir, previousIds = new Set()) {
     } else if (MD_EXT.test(entry.file) && !topImageStems.has(stem(entry.file))) {
       const { data, paragraphs } = readMarkdown(entry.full, { error() {}, warn() {} });
       if (str(data.cover)) continue; // a cover ref is named after a photo that lives elsewhere
-      const showsSomething = paragraphs.length || "web" in data;
+      const showsSomething = paragraphs.length || "web" in data || str(data.opens);
       if (previousIds.has(entry.name) || !showsSomething) moveToBin(entry, entry.file);
     }
   }

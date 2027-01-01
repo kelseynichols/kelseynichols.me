@@ -209,16 +209,6 @@ window.PHOTO_MANIFEST = {
       819
     ]
   },
-  "jacaranda-tree": {
-    "w": 819,
-    "h": 1024,
-    "widths": [
-      160,
-      320,
-      640,
-      819
-    ]
-  },
   "garden-bench": {
     "w": 873,
     "h": 1024,

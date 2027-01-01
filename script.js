@@ -114,6 +114,15 @@
         item.full = writing;
         item.body = piece.excerpt || writing[0] || "";
       }
+    } else if (piece.opens) {
+      // A note that opens a page (About/Contact) instead of a reading panel,
+      // e.g. the "hi, i'm kelsey" card at the start of the roll. It's a
+      // leader, not a frame: unnumbered, and not a "writing" kind for the
+      // filter icons.
+      item.type = "writing";
+      item.opens = piece.opens;
+      item.leader = true;
+      item.body = piece.excerpt || (writing && writing[0]) || "";
     } else if (writing) {
       item.type = "writing";
       item.opens = "reading";
@@ -130,7 +139,7 @@
   // The filter icons only mean something when the reel mixes kinds. With
   // photos only (photo / series / the contact-sheet card), hide them; they
   // come back on their own once a web project or writing piece is added.
-  const HAS_MIXED_KINDS = ITEMS.some((it) => it.type === "web" || it.type === "writing");
+  const HAS_MIXED_KINDS = ITEMS.some((it) => !it.leader && (it.type === "web" || it.type === "writing"));
   if (!HAS_MIXED_KINDS) document.documentElement.classList.add("single-kind");
 
   // How many sample frames the contact-sheet COVER shows (a 3-col grid, so a
@@ -148,7 +157,11 @@
   });
 
   // Contact form routes here. Swap this to change where messages go.
-  const CONTACT_EMAIL = "kelseynichols2@gmail.com";
+  // Contact form endpoint: the Resend-backed function in contact-api/ (see
+  // contact-api/README.md). Empty until it's deployed; the form then says
+  // so and points to Instagram. No email address lives in the site's code.
+  const CONTACT_ENDPOINT = "";
+  const CONTACT_FALLBACK = "the form isn't hooked up yet. find me on instagram: @kelsey_nichols";
 
   const EASE_OUT_EXPO = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
@@ -180,9 +193,8 @@
     // Haptics (Vibration API — Android only; iOS Safari & desktop no-op)
     haptics: true,
     hapticMs: 6,             // pulse length per photo boundary crossed
-    // Landing position: the reel opens this many frames in, so there's work
-    // on both sides — like switching a camera on mid-roll, not at frame one.
-    startIndex: 1,
+    // Landing position (index into the reel). 0 = frame 1.
+    startIndex: 0,
   };
 
   const CONFIG = { ...DEFAULTS };
@@ -209,11 +221,14 @@
   ---------------------------------------------------------------- */
   const THEME_DEFAULTS = {
     colorBg: "#120C0B",
-    colorAccent: "#F1DEDA",
+    colorAccent: "#F2D5CE",
     surfaceOpacity: 0.03,
     scrubberDimOpacity: 0.4,
-    colorWritingContinue: "#D23D2D",
+    colorWritingContinue: "#9F2105",
+    colorHover: "#C13515",
+    colorPageRed: "#9F2105",
     fontBody: 11,           // all non-title text
+    fontReading: 13,        // About + Contact paragraphs
     fontTitle: 32,          // writing card titles
     lineHeightBody: 1.5,
     lineHeightTitle: 1.3,
@@ -376,6 +391,7 @@
     presenceStart.length = 0;
     presenceFrom.length = 0;
 
+    let frameNo = 0; // film frame number, skipping leader notes
     ITEMS.forEach((item, i) => {
       const el = document.createElement("div");
       el.className = `item item--${item.type}`;
@@ -514,7 +530,22 @@
 
         // "Continue \u2192" opens the full piece in the reading panel. Only wired
         // when the item has a slug + full body to show.
-        if (item.slug && Array.isArray(item.full) && item.full.length) {
+        if (item.leader && panels[item.opens]) {
+          // Leader note: "Continue →" goes to the page it opens (About).
+          cont.classList.add("item__continue--link");
+          cont.setAttribute("role", "link");
+          cont.setAttribute("tabindex", "0");
+          cont.setAttribute("aria-label", `Continue to ${item.opens}`);
+          const go = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            navTo(item.opens);
+          };
+          cont.addEventListener("click", go);
+          cont.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") go(e);
+          });
+        } else if (item.slug && Array.isArray(item.full) && item.full.length) {
           cont.classList.add("item__continue--link");
           cont.setAttribute("role", "link");
           cont.setAttribute("tabindex", "0");
@@ -540,16 +571,7 @@
         if (v < 0) return;
         const cur = Math.round(offset);
         if (v === cur) {
-          // A focused frame's click behavior is its derived `opens`.
-          if (item.opens === "reading" && item.slug) {
-            openReading(item.slug);
-          } else if (item.opens === "series" && item.slug) {
-            openSeries(item.slug);
-          } else if (item.opens === "archive") {
-            openArchive();
-          } else if (item.opens === "web" && item.web) {
-            window.open(item.web, "_blank", "noopener");
-          }
+          openItem(item);
           return;
         }
         animateOffsetTo(v);
@@ -558,13 +580,15 @@
       // Film edge markings printed on the black rebate below the photo, like a
       // negative strip: "▸ 7" left, "7A" right. Numbered by position on the
       // roll and set once here, so scrolling never touches them.
+      // Leaders (the intro note) sit before frame 1 and carry no number.
+      if (!item.leader) frameNo++;
       const edge = document.createElement("div");
       edge.className = "item__edge";
       edge.setAttribute("aria-hidden", "true");
       const num = document.createElement("span");
-      num.textContent = `\u25B8 ${i + 1}`;
+      num.textContent = item.leader ? "" : `\u25B8 ${frameNo}`;
       const numA = document.createElement("span");
-      numA.textContent = `${i + 1}A`;
+      numA.textContent = item.leader ? "" : `${frameNo}A`;
       // Caption printed between the numbers: the piece's `date` line from
       // the content folder ("Hong Kong · 2024"). Empty when there isn't one.
       const cap = document.createElement("span");
@@ -646,6 +670,9 @@
 
       tick.classList.toggle("is-active", f > 0.999);
       tick.classList.toggle("is-hovered", hovered);
+      // Red marks the frame you're on: the nearest tick, not only an exact
+      // landing (momentum can leave the reel a hair off a frame).
+      tick.classList.toggle("is-current", !dim && itemIndexToVisibleIndex(i) === Math.round(offset));
     });
 
     // Caret sits under the focused tick, gliding between ticks as the reel
@@ -1146,6 +1173,23 @@
   /* ----------------------------------------------------------------
      Input: keyboard
   ---------------------------------------------------------------- */
+  // What a focused frame does when clicked (or Enter is pressed): its
+  // derived `opens`. Plain photos do nothing.
+  function openItem(item) {
+    if (!item) return;
+    if (item.opens === "reading" && item.slug) {
+      openReading(item.slug);
+    } else if (item.opens === "series" && item.slug) {
+      openSeries(item.slug);
+    } else if (item.opens === "archive") {
+      openArchive();
+    } else if (item.opens === "web" && item.web) {
+      window.open(item.web, "_blank", "noopener");
+    } else if (item.leader && panels[item.opens]) {
+      navTo(item.opens);
+    }
+  }
+
   function onKey(e) {
     if (activePanel) {
       if (e.key === "Escape") navTo("work");
@@ -1175,6 +1219,13 @@
     } else if (e.key === "End") {
       e.preventDefault();
       animateOffsetTo(n - 1);
+    } else if (e.key === "Enter") {
+      // Enter opens the frame in the middle (a series, All work, the hi
+      // card), unless focus is on a link/button/field that handles Enter.
+      const t = e.target;
+      if (t && t !== document.body && t.closest && t.closest("a, button, input, textarea, select, [role=link]")) return;
+      e.preventDefault();
+      openItem(ITEMS[visibleIndexToItemIndex(cur)]);
     }
   }
 
@@ -1369,8 +1420,10 @@
 
   const THEME_COLOR_FIELDS = [
     { key: "colorBg", label: "Background", type: "color" },
-    { key: "colorAccent", label: "Foreground", type: "color" },
-    { key: "colorWritingContinue", label: "Action", type: "color" },
+    { key: "colorAccent", label: "Font color", type: "color" },
+    { key: "colorHover", label: "Hover + current tick", type: "color" },
+    { key: "colorPageRed", label: "About/Contact background", type: "color" },
+    { key: "colorWritingContinue", label: "Action (Continue, Back, Send)", type: "color" },
   ];
 
   const THEME_OPACITY_FIELDS = [
@@ -1380,6 +1433,7 @@
 
   const THEME_FONT_FIELDS = [
     { key: "fontBody",           label: "Body size (px)",      min: 8,   max: 24,   step: 1     },
+    { key: "fontReading",        label: "About/Contact text (px)", min: 9, max: 24, step: 1     },
     { key: "lineHeightBody",     label: "Body line height",    min: 1.0, max: 2.5,  step: 0.05  },
     { key: "letterSpacingBody",  label: "Body tracking (em)",  min: 0,   max: 0.15, step: 0.005 },
     { key: "fontTitle",          label: "Title size (px)",     min: 12,  max: 72,   step: 1     },
@@ -1439,7 +1493,10 @@
       hexToRgba(THEME.colorAccent, THEME.scrubberDimOpacity)
     );
     root.style.setProperty("--color-writing-continue", THEME.colorWritingContinue);
+    root.style.setProperty("--color-hover", THEME.colorHover);
+    root.style.setProperty("--color-page-red", THEME.colorPageRed);
     root.style.setProperty("--font-body", `${THEME.fontBody}px`);
+    root.style.setProperty("--font-reading", `${THEME.fontReading}px`);
     root.style.setProperty("--font-title", `${THEME.fontTitle}px`);
     root.style.setProperty("--line-height-body", String(THEME.lineHeightBody));
     root.style.setProperty("--line-height-title", String(THEME.lineHeightTitle));
@@ -1991,7 +2048,9 @@
 
     // 1) Lay out as individual words so we can read their line positions.
     el.textContent = "";
-    const words = text.split(/\s+/).filter(Boolean);
+    // Split on ordinary whitespace only, so a non-breaking space (&nbsp;)
+    // keeps two words together on one line, e.g. "work&nbsp;in".
+    const words = text.split(/[ \t\n\r]+/).filter(Boolean);
     const wordSpans = words.map((w) => {
       const s = document.createElement("span");
       s.style.display = "inline-block";
@@ -2088,7 +2147,7 @@
     let maxDelay = 0;
 
     targets.forEach((el) => {
-      const step = el.classList.contains("panel__lede") ? headerStep : stagger;
+      const step = el.closest(".panel__lede") ? headerStep : stagger;
       const blockStartDelay = delay;
 
       if (el.hasAttribute("data-reveal-block")) {
@@ -2692,48 +2751,55 @@
     });
   }
 
-  // Contact form: no backend — acknowledge the submit and reset, so the
-  // floating labels settle back to their resting position.
+  // Contact form: posts JSON to CONTACT_ENDPOINT, which emails Kelsey via
+  // Resend. Stays on the page and reports back in the status line.
   function setupContactForm() {
     const form = document.getElementById("contactForm");
     if (!form) return;
     const submit = form.querySelector(".contact__submit");
-    let resetTimer = null;
+    const status = document.getElementById("contactStatus");
+    const say = (text) => { if (status) status.textContent = text; };
+    let sending = false;
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (sending) return;
 
-      // No backend on a static host — compose an email the visitor sends
-      // from their own client, pre-filled with what they typed.
       const data = new FormData(form);
-      const name = (data.get("name") || "").toString().trim();
-      const email = (data.get("email") || "").toString().trim();
-      const phone = (data.get("phone") || "").toString().trim();
-      const message = (data.get("message") || "").toString().trim();
+      const field = (k) => (data.get(k) || "").toString().trim();
+      const payload = {
+        name: field("name"),
+        email: field("email"),
+        phone: field("phone"),
+        message: field("message"),
+        company: field("company"), // spam trap
+      };
 
-      const subject = name ? `Website inquiry from ${name}` : "Website inquiry";
-      const bodyLines = [
-        message,
-        "",
-        "—",
-        name && `Name: ${name}`,
-        email && `Email: ${email}`,
-        phone && `Phone: ${phone}`,
-      ].filter(Boolean);
-      const href =
-        `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(bodyLines.join("\n"))}`;
-      window.location.href = href;
+      if (!payload.message) { say("add a message first."); return; }
+      if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        say("add your email so i can write back.");
+        return;
+      }
+      if (!CONTACT_ENDPOINT) { say(CONTACT_FALLBACK); return; }
 
-      form.reset();
-      if (submit) {
-        submit.textContent = "Sent";
-        submit.disabled = true;
-        if (resetTimer) clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          submit.textContent = "Send";
-          submit.disabled = false;
-        }, 2600);
+      sending = true;
+      if (submit) { submit.disabled = true; submit.textContent = "Sending"; }
+      say("");
+      try {
+        const res = await fetch(CONTACT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        form.reset();
+        say("sent. i'll write back.");
+      } catch (err) {
+        console.error("Contact form failed:", err);
+        say("that didn't send. try again, or find me on instagram: @kelsey_nichols");
+      } finally {
+        sending = false;
+        if (submit) { submit.disabled = false; submit.textContent = "Send"; }
       }
     });
   }
@@ -2742,7 +2808,7 @@
      Init
   ---------------------------------------------------------------- */
   function init() {
-    document.querySelectorAll('.nav__item, .site-name').forEach((a) => {
+    document.querySelectorAll('.nav__item, .site-name, .about__link').forEach((a) => {
       a.addEventListener("click", (e) => {
         // These are real hrefs now, so let the browser handle modified clicks
         // natively — cmd/ctrl-click still opens the route in a new tab.

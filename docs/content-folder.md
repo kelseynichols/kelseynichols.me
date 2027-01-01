@@ -126,6 +126,7 @@ web: https://example.com
 | `alt`     | anywhere              | Photo description. In `info.md` it's a list of `photo: text` |
 | `web`     | photo's `.md`, lone `.md` | Link for a web project |
 | `slug`    | anywhere              | Override the page address (rarely needed) |
+| `opens`   | lone `.md`            | `about` or `contact`: the card's Continue opens that page. An unnumbered note, like `120-hi.md` early in the roll |
 
 A misspelled setting is reported as a warning when you run the build.
 

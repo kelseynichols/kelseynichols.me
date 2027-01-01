@@ -124,7 +124,7 @@ window.SITE_CONTENT = {
     },
     {
       "title": "hi, i'm kelsey.",
-      "excerpt": "a few places i've been and what i saw there. bear with me while i build the rest.",
+      "excerpt": "here are a few places i've been and what i saw there. bear with me while i build the rest.",
       "opens": "about"
     },
     {

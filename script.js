@@ -156,11 +156,10 @@
     }
   });
 
-  // Contact form routes here. Swap this to change where messages go.
-  // Contact form endpoint: the Resend-backed function in contact-api/ (see
-  // contact-api/README.md). Empty until it's deployed; the form then says
-  // so and points to Instagram. No email address lives in the site's code.
-  const CONTACT_ENDPOINT = "";
+  // Contact form endpoint: the Resend-backed function in contact-api/,
+  // deployed on Vercel (see contact-api/README.md). It only accepts posts from
+  // kelseynichols.me. No email address or key lives in the site's code.
+  const CONTACT_ENDPOINT = "https://kelseynicholsme.vercel.app/api/contact";
   const CONTACT_FALLBACK = "the form isn't hooked up yet. find me on instagram: @kelsey_nichols";
 
   const EASE_OUT_EXPO = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));

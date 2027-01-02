@@ -41,6 +41,18 @@
     img.height = entry.h;
   }
 
+  // Load and decode a carousel photo's full-size file in a detached image,
+  // then point the real <img> at it. The browser reuses the decoded file, so
+  // the swap itself is cheap and never lands in the middle of a swipe.
+  function upgradeWhenDecoded(img) {
+    const swap = () => { img.sizes = SIZES.carousel; };
+    const pre = new Image();
+    pre.sizes = SIZES.carousel; // sizes before srcset, so it picks the right file
+    pre.srcset = img.srcset;
+    if (typeof pre.decode === "function") pre.decode().then(swap, swap);
+    else swap();
+  }
+
   // Rendered-width hints per context (see setPhotoSrc). Portrait frames, so
   // widths stay well under viewport width even on desktop.
   const SIZES = {
@@ -834,10 +846,12 @@
         baseSize = sizeAtDistance(dist);
         isFocused = Math.abs(dist) < 0.5;
         visIdx++;
-        // Swap in the full-size file a couple of items ahead of focus so it's
-        // loaded by the time the item grows. One-way: once big, stays big.
-        if (itemImgs[i] && Math.abs(dist) < 2.5) {
-          itemImgs[i].sizes = SIZES.carousel;
+        // Fetch and decode the full-size file a few items ahead of focus,
+        // off to the side, and only then swap it in. Swapping first made the
+        // phone decode a big photo mid-swipe, which stuttered. One-way: once
+        // big, stays big.
+        if (itemImgs[i] && Math.abs(dist) < 4) {
+          upgradeWhenDecoded(itemImgs[i]);
           itemImgs[i] = null;
         }
       } else {

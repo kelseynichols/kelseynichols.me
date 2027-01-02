@@ -2881,6 +2881,14 @@
     document.title = ROUTE_TITLES[name] || ROUTE_TITLES.work;
   }
 
+  // Analytics (GoatCounter, loaded in index.html). It counts the page someone
+  // lands on by itself; switching pages here doesn't reload, so each switch
+  // is counted by hand. It skips localhost and LAN previews on its own.
+  function countView(path) {
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === "function") gc.count({ path });
+  }
+
   function writeRoute(name, replace) {
     // Trailing slash matches the generated directory pages, so a refresh
     // hits /about/index.html directly with no host-side redirect.
@@ -2893,6 +2901,7 @@
     } catch (err) {
       // Some origins reject history writes; the view still navigates fine.
     }
+    if (!replace) countView(url);
   }
 
   // Same as writeRoute but for a reading piece's two-part path.
@@ -2905,6 +2914,7 @@
     } catch (err) {
       // Some origins reject history writes; the view still navigates fine.
     }
+    if (!replace) countView(url);
   }
 
   // Same as writeRoute but for a series' two-part path (/series/<slug>/).
@@ -2917,6 +2927,7 @@
     } catch (err) {
       // Some origins reject history writes; the view still navigates fine.
     }
+    if (!replace) countView(url);
   }
 
   // Back/forward land here via popstate. navTo is idempotent, so re-syncing

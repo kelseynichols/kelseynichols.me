@@ -23,16 +23,16 @@
     <meta property="og:url" content="https://kelseynichols.me" />
     <meta property="og:title" content="kelsey nichols" />
     <meta property="og:description" content="a work in progress. same goes for me." />
-    <meta property="og:image" content="https://kelseynichols.me/og-image.jpg?v=5" />
+    <meta property="og:image" content="https://kelseynichols.me/og-image.jpg?v=6" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="[kn] on the site red" />
+    <meta property="og:image:alt" content="kn in red inside viewfinder corners, on pink" />
 
     <!-- social sharing (Twitter / X — falls back to OG, but likes its own tags) -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="kelsey nichols" />
     <meta name="twitter:description" content="a work in progress. same goes for me." />
-    <meta name="twitter:image" content="https://kelseynichols.me/og-image.jpg?v=5" />
+    <meta name="twitter:image" content="https://kelseynichols.me/og-image.jpg?v=6" />
 
     <!-- Preload the weight used for first paint (carousel + body) so the
          font-display:block window stays short, especially on mobile. -->
@@ -107,7 +107,7 @@
           <p class="about__body">
             <span class="about__line" data-reveal>work-wise, i was a teacher and coach for many years. about a decade ago i started writing software.</span>
             <span class="about__line about__line--strong" data-reveal>now i help creatives and small businesses figure things out.</span>
-            <span class="about__line" data-reveal>somewhere along the way i picked up a camera. it's fun and frustrating like most things in life. it keeps me noticing the beauty and humor in the everyday.</span>
+            <span class="about__line" data-reveal>a few years ago i was gifted a camera and i've been carrying it around since. it's fun and frustrating, like most things in life. it keeps me noticing the beauty and humor in the everyday.</span>
           </p>
 
           <p class="about__body" data-reveal>outside of all that i like to travel, be outside, and be the best aunt i can be.</p>
@@ -185,6 +185,13 @@
                 <circle cx="16.75" cy="7.25" r="0.75" fill="currentColor"/>
               </svg>
             </a>
+            <a class="contact__icon" href="https://vsco.co/kelseynichols2/gallery" target="_blank" rel="noopener" aria-label="VSCO">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" stroke="currentColor"/>
+                <circle cx="12" cy="12" r="2.75" stroke="currentColor"/>
+                <path d="M16.75 12.00L19.00 12.00M16.11 14.38L18.06 15.50M14.38 16.11L15.50 18.06M12.00 16.75L12.00 19.00M9.62 16.11L8.50 18.06M7.89 14.38L5.94 15.50M7.25 12.00L5.00 12.00M7.89 9.62L5.94 8.50M9.62 7.89L8.50 5.94M12.00 7.25L12.00 5.00M14.38 7.89L15.50 5.94M16.11 9.62L18.06 8.50" stroke="currentColor" stroke-linecap="round"/>
+              </svg>
+            </a>
             <a class="contact__icon" href="https://www.linkedin.com/in/kelseynichols2/" target="_blank" rel="noopener" aria-label="LinkedIn">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="3.5" y="3.5" width="17" height="17" rx="0.5" stroke="currentColor"/>
@@ -226,18 +233,28 @@
         </div>
       </section>
 
-      <section class="series series--archive panel" id="archive" aria-label="All work" aria-hidden="true">
+      <section class="series series--archive panel" id="archive" aria-label="More" aria-hidden="true">
         <div class="series__inner panel__inner">
           <button class="reading__back" id="archiveBack" type="button" data-reveal-block aria-label="Back to work">
             <span class="reading__back-arrow" aria-hidden="true">←</span> Back
           </button>
           <div class="reading__meta" id="archiveMeta" data-reveal></div>
-          <h1 class="reading__lede panel__lede" data-reveal>All work</h1>
+          <h1 class="reading__lede panel__lede" data-reveal>More</h1>
           <div class="series__grid series__grid--dense" id="archiveGrid"><!-- figures injected by JS --></div>
         </div>
       </section>
 
       <div class="panel__backdrop" aria-hidden="true"></div>
+
+      <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+        <div class="viewer__bar">
+          <span class="viewer__count" id="viewerCount"></span>
+          <button class="viewer__close" id="viewerClose" type="button" aria-label="Close photo">Close ×</button>
+        </div>
+        <div class="viewer__track" id="viewerTrack"><!-- one slide per photo, built by JS --></div>
+        <button class="viewer__nav viewer__nav--prev" id="viewerPrev" type="button" aria-label="Previous photo">←</button>
+        <button class="viewer__nav viewer__nav--next" id="viewerNext" type="button" aria-label="Next photo">→</button>
+      </div>
 
 
       <!-- Footer -->

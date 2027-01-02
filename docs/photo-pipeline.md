@@ -14,6 +14,7 @@ content folder (Drive) / <name>.jpg   ← originals (full-res, the source of tru
 media/photos/<name>-160.webp
 media/photos/<name>-320.webp        ← derivatives, committed to the repo
 media/photos/<name>-640.webp
+media/photos/<name>-1080.webp
 media/photos/<name>-1280.webp
 media/photos/manifest.js            ← dimensions + available widths per photo
         │
@@ -77,6 +78,15 @@ Scale is ~50–100 photos added infrequently, so a CDN is overkill. WebP is
 
 Put it in the content folder and run `npm run content` — see
 [content-folder.md](content-folder.md). Commit `content.js` and `media/photos/`.
+
+To **edit a photo that's already on the site**, save the edited version over
+the original in the content folder, with the same name. Its file is now newer
+than its WebP copies, so the next `npm run content` rebuilds just that photo.
+
+The first frames of the roll load at full size straight away (the opening
+photo first), so the site waits up to 1.5s for the opening photo before the
+intro plays. Keep early frames reasonable in size; q72 WebP keeps a 1080px
+photo around 200–300KB.
 
 ## Testing locally
 

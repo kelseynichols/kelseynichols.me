@@ -37,12 +37,14 @@ new Function("window", contentSrc)(sandboxWindow);
 const pieces = (sandboxWindow.SITE_CONTENT && sandboxWindow.SITE_CONTENT.pieces) || [];
 const seriesSlugs = pieces.filter((p) => p.slug && p.photos).map((p) => p.slug);
 const readingSlugs = pieces
-  .filter((p) => p.slug && p.writing && !p.photos)
+  .filter((p) => p.slug && p.writing && !p.photos && !p.opens) // a note with opens: (the hi card) opens a page, not /read/
   .map((p) => p.slug);
 const routes = [
   "about",
   "contact",
   "all",
+  "contact-sheet",
+  "more",
   ...readingSlugs.map((s) => `read/${s}`),
   ...seriesSlugs.map((s) => `series/${s}`),
 ];

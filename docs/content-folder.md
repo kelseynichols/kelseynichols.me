@@ -22,7 +22,9 @@ kelseynichols-content/
   040-notes-on-light.md       a markdown file on its own is a writing piece
   050-studio-site.png         a screenshot plus a web: link
   050-studio-site.md          is a web project
+  contact-sheet/              photos for the More page only, not the roll
   _ideas.md                   starts with _ → ignored (drafts, notes)
+  _removed/                   photos and words taken off the site, kept
 ```
 
 ## The rules
@@ -36,10 +38,38 @@ kelseynichols-content/
 | A `.md` on its own                     | A text card in the carousel that opens the essay. |
 | A `.md` with `web:`                    | The matching screenshot in browser chrome, linking out to that address. |
 | A `.md` with only `cover: <photo>`     | Another carousel frame for a photo that lives elsewhere (e.g. inside a series). |
+| A folder named `contact-sheet`         | Its photos show only on the More page (`/more/`), not on the roll. A same-name `.md` gives one a `date:` caption and `alt:` text. |
 | A name starting with `_`               | Nothing. Use it for drafts and notes. |
 
-The **"All work"** end card and the `/all/` page collect every photo
-automatically. There's no file for it.
+The **"More"** end card and the `/more/` page (a contact sheet) collect every photo
+automatically: loose photos, every series photo, then everything in
+`contact-sheet/`. There's no file for the card itself.
+
+## The roll: 36 frames in color order
+
+The site reads like a roll of film: **36 numbered frames**, in color order.
+
+**What counts as a frame:** each loose photo, each series (one frame, however
+many photos are inside). The `hi` card at the start (`120-hi.md`, a note with
+`opens:`) is unnumbered, like the leader on a roll, and the More card
+at the end is marked "S" instead of a number.
+
+**Color bands** come from the number prefix:
+
+| Numbers | Colors |
+|---------|--------|
+| 100s    | reds and pinks |
+| 200s    | oranges and yellows |
+| 300s    | greens |
+| 400s    | blues |
+| 500s    | purples |
+| 600s    | neutrals, black and white |
+
+**To add a photo** to the roll, give it a number in the right band. **To take
+one off the roll** but keep it on the site, move it into `contact-sheet/`. Keep the
+count at 36 by doing one for the other.
+
+Series live where their cover's color fits (`200-arctic/`, `430-moorea/`).
 
 ### Order comes from the number at the front
 
@@ -132,8 +162,22 @@ A misspelled setting is reported as a warning when you run the build.
 
 Writing is plain paragraphs for now. Bold, italics and links can be added later.
 
+To keep words in a file but off the site, wrap them in a comment:
+`<!-- … -->`. Everything between the markers is skipped.
+
 **Alt text** is a short description of the photo for screen readers and search
 engines. It's optional, and Claude can draft it from the photos for you to edit.
+
+### Editing a photo that's already on the site
+
+Open it from the content folder, edit it, and **save it back over the
+original with the same name**. The next `npm run content` sees the file is
+newer than its web copies and rebuilds just that photo.
+
+- Edit the copy in the content folder, not one elsewhere (a Desktop folder,
+  Photos). Only the content folder is read.
+- If the editor saves a different file type (`.png` over a `.jpg`), delete
+  the old file, or the build stops with two photos of the same name.
 
 ### Deleting a photo
 
@@ -147,8 +191,9 @@ any words in it can be put back. A `.md` with a `cover:` line is never moved.
 - **JPEG is best.** PNG, WebP and TIFF also work.
 - **Not HEIC or camera RAW.** iPhone photos are HEIC by default; export them as
   JPEG. The build stops and names the file if it finds one.
-- **Full size.** Don't resize. The build makes the 160 / 320 / 640 / 1280px
-  WebP versions, never enlarges, and fixes phone-camera rotation.
+- **Full size.** Don't resize. The build makes the 160 / 320 / 640 / 1080 /
+  1280px WebP versions, never enlarges, and fixes phone-camera rotation.
+  Aim for 2000px+ on the long side; smaller photos look soft on phones.
 - **Originals stay in Drive.** Only the small web versions are committed.
 
 ## Updating the site
@@ -157,7 +202,8 @@ any words in it can be put back. A `.md` with a `cover:` line is never moved.
 2. Run `npm run content`. It checks the folder, rewrites `content.js`, and
    builds web versions of new or changed photos (unchanged ones are skipped).
 3. Preview locally: `node scripts/generate-routes.mjs && python3 -m http.server 8123`,
-   then open `http://<your Mac's IP>:8123` on your phone.
+   then open `http://<your Mac's IP>:8123` on your phone. (`http.server` lets
+   the browser cache CSS and JS; hard-refresh if a style change doesn't show.)
 4. Commit and push. The live site updates in about a minute.
 
 `content.js` is generated. Don't edit it by hand; the next build overwrites it.

@@ -36,6 +36,7 @@ reportProblems(result, dir);
 const photos = {};
 for (const [id, p] of result.photos) {
   photos[id] = { src: `media/photos/${id}${p.ext}`, alt: p.alt };
+  if (p.meta) photos[id].meta = p.meta; // caption for a contact-sheet-only photo
 }
 
 const out = `/* ============================================================

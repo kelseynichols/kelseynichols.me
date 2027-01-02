@@ -102,6 +102,8 @@ function readMarkdown(path, problems) {
     }
     body = text.slice(fm[0].length);
   }
+  // <!-- … --> is a comment: kept in the file, left off the site.
+  body = body.replace(/<!--[\s\S]*?-->/g, "");
   const paragraphs = body
     .split(/\n\s*\n/)
     .map((p) => p.replace(/\s*\n\s*/g, " ").trim())
@@ -120,6 +122,8 @@ function checkKeys(path, data, allowed, problems) {
 function str(v) {
   return v == null ? undefined : String(v).trim() || undefined;
 }
+
+const ALL_WORK_FOLDER = "contact-sheet";
 
 export function readContentFolder(dir) {
   const errors = [];
@@ -175,8 +179,33 @@ export function readContentFolder(dir) {
   const top = listDir(dir).sort(byOrder);
   const topImages = new Map(top.filter((e) => !e.isDir && IMAGE_EXT.test(e.file)).map((e) => [stem(e.file), e]));
 
+  // A folder named "contact-sheet" holds photos that show only on the
+  // contact sheet (/contact-sheet/), not as frames on the roll.
+  const allWorkOnly = [];
+
   for (const entry of top) {
-    if (entry.isDir) {
+    if (entry.isDir && entry.name === ALL_WORK_FOLDER) {
+      // Photos first, so each .md (which can sort ahead of a .png) finds its photo.
+      const inside = listDir(entry.full).sort(byOrder);
+      const imagesFirst = [
+        ...inside.filter((e) => !e.isDir && IMAGE_EXT.test(e.file)),
+        ...inside.filter((e) => e.isDir || !IMAGE_EXT.test(e.file)),
+      ];
+      for (const e of imagesFirst) {
+        if (!e.isDir && IMAGE_EXT.test(e.file)) {
+          const id = addPhoto(e);
+          if (id) allWorkOnly.push(id);
+        } else if (!e.isDir && MD_EXT.test(e.file)) {
+          const { data } = readMarkdown(e.full, problems);
+          const photo = photos.get(e.name);
+          if (photo && str(data.alt)) photo.alt = str(data.alt);
+          const meta = str(data.date) || str(data.meta);
+          if (photo && meta) photo.meta = meta;
+        } else if (!flagUnsupported(e)) {
+          problems.warn(`${e.full}: only photos (and their .md alt text) belong in ${ALL_WORK_FOLDER}/ (ignored)`);
+        }
+      }
+    } else if (entry.isDir) {
       pieces.push(readSeries(entry));
     } else if (IMAGE_EXT.test(entry.file)) {
       const id = addPhoto(entry);
@@ -298,7 +327,9 @@ export function readContentFolder(dir) {
   }
 
   // The contact-sheet end card is always last and needs no file.
-  pieces.push({ archive: true, title: "All work" });
+  const archive = { archive: true, title: "More" };
+  if (allWorkOnly.length) archive.photos = allWorkOnly;
+  pieces.push(archive);
 
   return { photos, pieces, errors, warnings };
 }

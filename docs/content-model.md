@@ -96,12 +96,13 @@ Why ids:
   also the key the image pipeline uses (see [photo-pipeline.md](photo-pipeline.md)),
   so ids line up with the WebP derivatives automatically.
 
-## The "All work" contact sheet
+## The "More" contact sheet
 
-Unchanged in spirit: the `/all/` grid still gathers **every photo on the site**
-— standalone covers plus every series frame — into one contact sheet. With the
-registry it can simply walk `PHOTOS`, or walk the pieces; either way, nothing
-to maintain by hand.
+The `/more/` grid gathers **every photo on the site**: standalone photos, every
+series frame, then the photos kept for More only. Those last ones come
+from the content folder's `contact-sheet/` folder and ride on the end card as
+`{ archive: true, title: "More", photos: [ids] }`. Nothing to maintain by
+hand.
 
 ## Relationship to the old model
 
@@ -111,7 +112,7 @@ to maintain by hand.
 | `series`   | `{ cover, photos, … }`                                 |
 | `writing`  | `{ writing, … }` (no cover) — or attach a `cover`      |
 | `web`      | `{ cover: <screenshot>, web: <url>, … }`               |
-| `archive`  | kept as-is (the generated "All work" end card)         |
+| `archive`  | the generated "More" end card (+ `photos` from `contact-sheet/`) |
 
 ---
 

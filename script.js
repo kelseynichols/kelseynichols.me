@@ -71,7 +71,7 @@
     if (!ref) return null;
     const p = typeof ref === "string" ? PHOTOS[ref] : ref;
     if (!p || !p.src) return null;
-    return { src: p.src, alt: altOverride != null ? altOverride : p.alt || "" };
+    return { src: p.src, alt: altOverride != null ? altOverride : p.alt || "", meta: p.meta || "" };
   }
 
   // Derive each piece's face (type) + click behavior (opens) from which fields
@@ -93,6 +93,8 @@
     if (piece.archive) {
       item.type = "archive";
       item.opens = "archive";
+      // Photos kept for the contact sheet only (the content folder's contact-sheet/).
+      item.extra = photos || [];
     } else if (piece.web !== undefined) {
       item.type = "web";
       item.opens = "web";
@@ -123,6 +125,8 @@
       item.opens = piece.opens;
       item.leader = true;
       item.body = piece.excerpt || (writing && writing[0]) || "";
+      // The card shows the whole note, paragraph by paragraph.
+      if (writing && writing.length) item.paras = writing;
     } else if (writing) {
       item.type = "writing";
       item.opens = "reading";
@@ -136,11 +140,10 @@
 
   const ITEMS = (CONTENT.pieces || []).map(normalizePiece);
 
-  // The filter icons only mean something when the reel mixes kinds. With
-  // photos only (photo / series / the contact-sheet card), hide them; they
-  // come back on their own once a web project or writing piece is added.
-  const HAS_MIXED_KINDS = ITEMS.some((it) => !it.leader && (it.type === "web" || it.type === "writing"));
-  if (!HAS_MIXED_KINDS) document.documentElement.classList.add("single-kind");
+  // Filter icons show for each kind the reel has. The "hi" leader card counts
+  // as writing, so photo + writing show today; web appears once a web
+  // project is added.
+  const REEL_KINDS = new Set(ITEMS.map((it) => (it.type === "series" || it.type === "archive" ? "photo" : it.type)));
 
   // How many sample frames the contact-sheet COVER shows (a 3-col grid, so a
   // multiple of 3 fills cleanly). The /all/ panel still shows every frame.
@@ -149,12 +152,28 @@
   // Every photograph across the site, in reel order: standalone photos and
   // each series' frames. Powers the contact-sheet cover and the /all/ grid.
   const ALL_PHOTOS = [];
+  // The contact sheet's order (filled in below).
+  const CONTACT_SHEET = [];
   ITEMS.forEach((it) => {
-    if (it.type === "photo" && it.src) ALL_PHOTOS.push({ src: it.src, alt: it.alt || "" });
+    if (it.type === "photo" && it.src) ALL_PHOTOS.push({ src: it.src, alt: it.alt || "", meta: it.meta || "" });
     else if (it.type === "series") {
-      (it.photos || []).forEach((p) => ALL_PHOTOS.push({ src: p.src, alt: p.alt || "" }));
+      (it.photos || []).forEach((p) => ALL_PHOTOS.push({ src: p.src, alt: p.alt || "", meta: it.meta || "" }));
+    } else if (it.type === "archive") {
+      (it.extra || []).forEach((p) => ALL_PHOTOS.push({ src: p.src, alt: p.alt || "", meta: p.meta || "" }));
     }
   });
+  // Mixed up so it doesn't open with the roll's first frames, but in a
+  // fixed order: each photo sorts by a hash of its file name, so the order
+  // is the same on every visit and adding a photo doesn't reshuffle the rest.
+  const hashOf = (str) => {
+    let h = 2166136261;
+    for (let k = 0; k < str.length; k++) h = Math.imul(h ^ str.charCodeAt(k), 16777619);
+    return h >>> 0;
+  };
+  CONTACT_SHEET.push(...ALL_PHOTOS);
+  // The "sheet" salt was picked so the first rows don't repeat the roll's
+  // opening frames; change it to get a different mix.
+  CONTACT_SHEET.sort((a, b) => hashOf("sheet" + a.src) - hashOf("sheet" + b.src));
 
   // Contact form endpoint: the Resend-backed function in contact-api/,
   // deployed on Vercel (see contact-api/README.md). It only accepts posts from
@@ -392,7 +411,7 @@
     let frameNo = 0; // film frame number, skipping leader notes
     ITEMS.forEach((item, i) => {
       const el = document.createElement("div");
-      el.className = `item item--${item.type}`;
+      el.className = `item item--${item.type}${item.leader ? " item--leader" : ""}`;
       el.setAttribute("role", "listitem");
       el.setAttribute("data-index", String(i));
       el.setAttribute("data-type", item.type);
@@ -441,7 +460,7 @@
         name.textContent = item.title || "";
         const count = document.createElement("span");
         count.className = "item__series-count";
-        count.textContent = `${(item.photos || []).length} photos`;
+        count.textContent = `Series · ${(item.photos || []).length} photos \u2192`;
         label.appendChild(name);
         label.appendChild(count);
         inner.appendChild(label);
@@ -451,7 +470,7 @@
         // loading every full-res frame here would bog down mobile.
         const grid = document.createElement("div");
         grid.className = "item__archive-grid";
-        ALL_PHOTOS.slice(0, ARCHIVE_COVER_MAX).forEach((photo) => {
+        CONTACT_SHEET.slice(0, ARCHIVE_COVER_MAX).forEach((photo) => {
           // Each frame sits in its own cell and is absolutely positioned
           // inside it, so the image's intrinsic size (from setPhotoSrc) can't
           // size the grid row — Safari otherwise let it overflow the cell and
@@ -473,7 +492,7 @@
         label.className = "item__series-label";
         const name = document.createElement("span");
         name.className = "item__series-name";
-        name.textContent = item.title || "All work";
+        name.textContent = item.title || "More";
         const count = document.createElement("span");
         count.className = "item__series-count";
         count.textContent = `${ALL_PHOTOS.length} photos`;
@@ -519,7 +538,15 @@
 
         const body = document.createElement("div");
         body.className = "item__body";
-        body.textContent = item.body || "";
+        if (item.paras) {
+          item.paras.forEach((text) => {
+            const p = document.createElement("p");
+            p.textContent = text;
+            body.appendChild(p);
+          });
+        } else {
+          body.textContent = item.body || "";
+        }
         inner.appendChild(body);
 
         const cont = document.createElement("div");
@@ -586,14 +613,17 @@
       // negative strip: "▸ 7" left, "7A" right. Numbered by position on the
       // roll and set once here, so scrolling never touches them.
       // Leaders (the intro note) sit before frame 1 and carry no number.
-      if (!item.leader) frameNo++;
+      // The contact sheet isn't one of the 36 either: it's marked "S".
+      const unnumbered = item.leader || item.type === "archive";
+      if (!unnumbered) frameNo++;
       const edge = document.createElement("div");
       edge.className = "item__edge";
       edge.setAttribute("aria-hidden", "true");
       const num = document.createElement("span");
-      num.textContent = item.leader ? "" : `\u25B8 ${frameNo}`;
+      const mark = item.type === "archive" ? "S" : frameNo;
+      num.textContent = item.leader ? "" : `\u25B8 ${mark}`;
       const numA = document.createElement("span");
-      numA.textContent = item.leader ? "" : `${frameNo}A`;
+      numA.textContent = item.leader ? "" : `${mark}A`;
       // Caption printed between the numbers: the piece's `date` line from
       // the content folder ("Hong Kong · 2024"). Empty when there isn't one.
       const cap = document.createElement("span");
@@ -1086,6 +1116,7 @@
   }
 
   filterBtns.forEach((btn) => {
+    if (!REEL_KINDS.has(btn.dataset.filter)) btn.hidden = true;
     btn.addEventListener("click", () => {
       const f = btn.dataset.filter;
       if (activeFilter === f) {
@@ -1195,6 +1226,12 @@
     }
   }
 
+  // Was focus last moved by a click/tap (true) or by the keyboard (false)?
+  // Enter on the roll uses this to tell a clicked button from a Tabbed one.
+  let focusFromPointer = true;
+  window.addEventListener("pointerdown", () => { focusFromPointer = true; }, true);
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab") focusFromPointer = false; }, true);
+
   function onKey(e) {
     if (activePanel) {
       if (e.key === "Escape") navTo("work");
@@ -1225,10 +1262,17 @@
       e.preventDefault();
       animateOffsetTo(n - 1);
     } else if (e.key === "Enter") {
-      // Enter opens the frame in the middle (a series, All work, the hi
-      // card), unless focus is on a link/button/field that handles Enter.
+      // Enter opens the frame in the middle (a series, More, the hi card).
+      // A text field keeps its Enter, and so does a control reached with the
+      // keyboard (Tab). A button or link that only has focus because it was
+      // clicked (a filter icon, a scrubber tick, a nav link) doesn't count,
+      // or Enter would re-press that instead of opening the frame.
       const t = e.target;
-      if (t && t !== document.body && t.closest && t.closest("a, button, input, textarea, select, [role=link]")) return;
+      if (t && t !== document.body && t.closest) {
+        if (t.closest("input, textarea, select")) return;
+        const control = t.closest("a, button, [role=link]");
+        if (control && !focusFromPointer) return;
+      }
       e.preventDefault();
       openItem(ITEMS[visibleIndexToItemIndex(cur)]);
     }
@@ -2458,7 +2502,7 @@
     if (!archiveGridEl) return;
     if (archiveMetaEl) archiveMetaEl.textContent = `${ALL_PHOTOS.length} photos`;
     archiveGridEl.innerHTML = "";
-    ALL_PHOTOS.forEach((photo) => {
+    CONTACT_SHEET.forEach((photo) => {
       const fig = document.createElement("figure");
       fig.className = "series__frame";
       fig.setAttribute("data-reveal-block", "");
@@ -2475,6 +2519,164 @@
     });
   }
 
+  /* ----------------------------------------------------------------
+     Photo viewer — tap a tile on More or in a series to see it whole,
+     full screen. The photos sit side by side in a strip that scrolls:
+     swipe on a phone, scroll (either direction) on a trackpad or mouse,
+     or use the arrows / arrow keys. Esc, Close or a tap beside the photo
+     closes it.
+  ---------------------------------------------------------------- */
+  const viewerEl = document.getElementById("viewer");
+  const viewerTrack = document.getElementById("viewerTrack");
+  const viewerCount = document.getElementById("viewerCount");
+  let viewerList = [];
+  let viewerIndex = 0;
+  let viewerReturnFocus = null;
+
+  // Attach sources only near the current photo, so opening the viewer on a
+  // 60-photo grid doesn't download all 60 full-size files.
+  function loadViewerAround(i) {
+    const slides = viewerTrack.children;
+    for (let k = i - 2; k <= i + 2; k++) {
+      const img = slides[k] && slides[k].querySelector("img[data-src]");
+      if (!img) continue;
+      img.onload = () => img.classList.add("is-loaded");
+      setPhotoSrc(img, img.dataset.src, "100vw");
+      delete img.dataset.src;
+      if (img.complete && img.naturalWidth) img.classList.add("is-loaded");
+    }
+  }
+
+  function setViewerIndex(i) {
+    viewerIndex = i;
+    viewerCount.textContent = `${i + 1} / ${viewerList.length}`;
+    loadViewerAround(i);
+  }
+
+  function showViewerPhoto(i, instant) {
+    const n = viewerList.length;
+    const to = Math.max(0, Math.min(n - 1, i));
+    viewerTrack.scrollTo({ left: to * viewerTrack.clientWidth, behavior: instant ? "instant" : "smooth" });
+    setViewerIndex(to);
+  }
+
+  function buildViewerSlides(list) {
+    viewerTrack.innerHTML = "";
+    list.forEach((photo) => {
+      const slide = document.createElement("figure");
+      slide.className = "viewer__slide";
+      const img = document.createElement("img");
+      img.className = "viewer__img";
+      img.dataset.src = photo.src;
+      img.alt = photo.alt || "";
+      img.draggable = false;
+      img.decoding = "async";
+      const cap = document.createElement("figcaption");
+      cap.className = "viewer__caption";
+      cap.textContent = photo.meta || "";
+      slide.append(img, cap);
+      viewerTrack.appendChild(slide);
+    });
+  }
+
+  function openViewer(list, i) {
+    if (!viewerEl || !list.length) return;
+    viewerList = list;
+    viewerReturnFocus = document.activeElement;
+    buildViewerSlides(list);
+    viewerEl.hidden = false;
+    document.documentElement.classList.add("viewer-open");
+    showViewerPhoto(i, true);
+    requestAnimationFrame(() => viewerEl.classList.add("is-open"));
+    document.getElementById("viewerClose").focus({ preventScroll: true });
+  }
+
+  function closeViewer() {
+    if (!viewerEl || viewerEl.hidden) return;
+    viewerEl.classList.remove("is-open");
+    document.documentElement.classList.remove("viewer-open");
+    setTimeout(() => {
+      if (viewerEl.classList.contains("is-open")) return;
+      viewerEl.hidden = true;
+      viewerTrack.innerHTML = "";
+    }, 220);
+    if (viewerReturnFocus && viewerReturnFocus.focus) viewerReturnFocus.focus({ preventScroll: true });
+  }
+
+  // Tiles open the viewer on the grid's own photo list.
+  function wireGridViewer(gridEl, getList) {
+    if (!gridEl) return;
+    gridEl.addEventListener("click", (e) => {
+      const fig = e.target.closest(".series__frame");
+      if (!fig) return;
+      const i = Array.from(gridEl.querySelectorAll(".series__frame")).indexOf(fig);
+      if (i >= 0) openViewer(getList(), i);
+    });
+  }
+
+  if (viewerEl && viewerTrack) {
+    document.getElementById("viewerClose").addEventListener("click", closeViewer);
+    document.getElementById("viewerPrev").addEventListener("click", () => showViewerPhoto(viewerIndex - 1));
+    document.getElementById("viewerNext").addEventListener("click", () => showViewerPhoto(viewerIndex + 1));
+    // A tap beside the photo (not on it or a control) closes.
+    viewerTrack.addEventListener("click", (e) => {
+      if (e.target.classList.contains("viewer__slide")) closeViewer();
+    });
+    // Keep the counter and loading in step with native scrolling.
+    let scrollRaf = null;
+    viewerTrack.addEventListener("scroll", () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        const w = viewerTrack.clientWidth || 1;
+        const i = Math.round(viewerTrack.scrollLeft / w);
+        if (i !== viewerIndex) setViewerIndex(i);
+      });
+    }, { passive: true });
+    // A mouse wheel scrolls up/down; turn that into one photo per flick.
+    // Sideways trackpad scrolling is left to the browser.
+    let wheelAcc = 0;
+    let wheelLock = 0;
+    viewerEl.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (performance.now() < wheelLock) return;
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) > 40) {
+        showViewerPhoto(viewerIndex + (wheelAcc > 0 ? 1 : -1));
+        wheelAcc = 0;
+        wheelLock = performance.now() + 420;
+      }
+    }, { passive: false });
+    // Capture phase, so the carousel and panels never see these keys.
+    window.addEventListener("keydown", (e) => {
+      if (viewerEl.hidden) return;
+      if (e.key === "Escape") closeViewer();
+      else if (e.key === "ArrowRight") showViewerPhoto(viewerIndex + 1);
+      else if (e.key === "ArrowLeft") showViewerPhoto(viewerIndex - 1);
+      else return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+    // Swipe down closes (side to side is the strip's own scrolling).
+    let sx = 0, sy = 0, tracking = false;
+    viewerEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) { tracking = false; return; }
+      tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    viewerEl.addEventListener("touchend", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (dy > 90 && dy > Math.abs(dx) * 1.5) closeViewer();
+    }, { passive: true });
+    // Keep the current photo in place when the window (or phone) turns.
+    window.addEventListener("resize", () => {
+      if (!viewerEl.hidden) showViewerPhoto(viewerIndex, true);
+    });
+  }
+
   function loadArchiveImages() {
     if (!archiveGridEl) return;
     archiveGridEl.querySelectorAll("img[data-src]").forEach((img) => {
@@ -2486,6 +2688,12 @@
   function openArchive() {
     navTo("all");
   }
+
+  wireGridViewer(archiveGridEl, () => CONTACT_SHEET);
+  wireGridViewer(seriesGridEl, () => {
+    const item = ITEMS.find((it) => it.type === "series" && it.slug === seriesEl.dataset.slug);
+    return item ? item.photos.map((p) => ({ ...p, meta: item.meta || "" })) : [];
+  });
 
   // Re-split every panel (line breaks depend on width/fonts) and restore its
   // current reveal state without animating.
@@ -2618,6 +2826,10 @@
      no server rewrites needed. <base href="/"> keeps assets resolving.
   ---------------------------------------------------------------- */
   const PANEL_ROUTES = ["about", "contact", "all"];
+  // Panels whose web address differs from their internal name. The More
+  // page (internally "all", the contact sheet) lives at /more/; older
+  // /all/ and /contact-sheet/ links still open it.
+  const ROUTE_PATHS = { all: "more" };
 
   const ROUTE_TITLES = {
     work: "kelsey nichols",
@@ -2639,6 +2851,7 @@
       const slug = p.slice("series/".length).replace(/\/+$/, "");
       if (SERIES[slug]) return { name: "series", slug };
     }
+    if (p === ROUTE_PATHS.all || p === "contact-sheet") return { name: "all" };
     return { name: PANEL_ROUTES.includes(p) ? p : "work" };
   }
 
@@ -2657,7 +2870,7 @@
   function writeRoute(name, replace) {
     // Trailing slash matches the generated directory pages, so a refresh
     // hits /about/index.html directly with no host-side redirect.
-    const url = name === "work" ? "/" : `/${name}/`;
+    const url = name === "work" ? "/" : `/${ROUTE_PATHS[name] || name}/`;
     setRouteTitle(name);
     // Don't stack identical entries (Escape pressed twice on Work, say).
     if (!replace && new URL(url, location.href).href === location.href) return;
@@ -2706,6 +2919,7 @@
   // panel name ("about" / "contact"). Pass { updateUrl: false } when the URL
   // is already the source of truth, to avoid writing history back on itself.
   function navTo(name, opts) {
+    closeViewer();
     const options = opts || {};
     const target = panels[name] || null;
     if (options.updateUrl !== false) {
